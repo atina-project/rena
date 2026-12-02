@@ -13,6 +13,10 @@ struct llama_model;
 struct llama_context;
 struct llama_vocab;
 
+namespace rena::classifier_backend::builtin {
+    class llama_ctx_pool;
+} // namespace rena::classifier_backend::builtin
+
 namespace rena::classifier_backend::semantic {
 
     class embedding_gemma : public core::classifier_interface {
@@ -44,8 +48,9 @@ namespace rena::classifier_backend::semantic {
             std::vector<float> _encode_text(std::string_view text);
 
             std::string _model_name = "embeddinggemma";
+
             llama_model* _model = nullptr;
-            llama_context* _ctx = nullptr;
+            std::unique_ptr<builtin::llama_ctx_pool> _ctx_pool;
             const llama_vocab* _vocab = nullptr;
             int32_t _n_embd = 0;
             float _temperature = 0.05;

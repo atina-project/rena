@@ -1,6 +1,7 @@
 #include "rena/classifier_backend/semantic/multilingual_e5.h"
 
 #include "builtin/embedding_utils.h"
+#include "builtin/llama_ctx_pool.h"
 #include "llama.h"
 
 #include <algorithm>
@@ -42,7 +43,8 @@ std::vector<core::classification_result> multilingual_e5::classify(const core::c
 }
 
 multilingual_e5::~multilingual_e5() {
-    llama_free(this->_ctx);
+    this->_ctx_pool.reset();
+    // free ctxs
     llama_model_free(this->_model);
     return;
 }
@@ -112,11 +114,11 @@ bool multilingual_e5::_init(const std::vector<core::category>& categories, const
     cparams.n_threads = n_threads;
     cparams.n_threads_batch = n_threads;
 
-    this->_ctx = llama_init_from_model(this->_model, cparams);
-    if (!this->_ctx)
+    this->_ctx_pool = std::make_unique<builtin::llama_ctx_pool>();
+    if (!this->_ctx_pool->init(this->_model, cparams, config.n_ctx_pool))
     {
         return false;
-    } // failed to create ctx
+    } // failed to init ctx pool
 
     this->_category_embds.clear();
     this->_category_embds.reserve(categories.size());
@@ -135,7 +137,7 @@ bool multilingual_e5::_init(const std::vector<core::category>& categories, const
 }
 
 std::vector<float> multilingual_e5::_encode_text(std::string_view text) {
-    if (!this->_ctx || !this->_vocab)
+    if (!this->_ctx_pool || !this->_vocab)
     {
         return {};
     }
@@ -156,7 +158,15 @@ std::vector<float> multilingual_e5::_encode_text(std::string_view text) {
         return {};
     } // failed to tokenize
 
-    const int32_t n_ctx = static_cast<int32_t>(llama_n_ctx(this->_ctx));
+    auto ctx_guard = this->_ctx_pool->acquire();
+    if (!ctx_guard)
+    {
+        return {};
+    }
+    llama_context* ctx = ctx_guard.get();
+    // memory cleared by ctx pool
+
+    const int32_t n_ctx = static_cast<int32_t>(llama_n_ctx(ctx));
     if (n_tokens > n_ctx)
     {
         llama_token last_token = tokens.back();
@@ -177,17 +187,14 @@ std::vector<float> multilingual_e5::_encode_text(std::string_view text) {
         batch.logits[i] = 1;
     }
 
-    llama_memory_clear(llama_get_memory(this->_ctx), true);
-
-    int32_t rc =
-        llama_model_has_encoder(this->_model) ? llama_encode(this->_ctx, batch) : llama_decode(this->_ctx, batch);
+    int32_t rc = llama_model_has_encoder(this->_model) ? llama_encode(ctx, batch) : llama_decode(ctx, batch);
     llama_batch_free(batch);
     if (rc != 0)
     {
         return {};
     } // encode / decode failed
 
-    const float* p_emb = llama_get_embeddings_seq(this->_ctx, 0);
+    const float* p_emb = llama_get_embeddings_seq(ctx, 0);
     if (!p_emb)
     {
         return {};

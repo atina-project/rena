@@ -15,6 +15,7 @@ namespace rena::classifier_backend::semantic {
                 std::filesystem::path model_path;
                 int n_threads = 0;
                 int n_ctx = 0;
+                int n_ctx_pool = 1;
                 bool use_mmap = true;
                 float temperature = 0.0f;
             }; // struct config
