@@ -20,6 +20,8 @@ namespace rena::core {
 
             virtual std::string_view get_model_name() const noexcept = 0;
             virtual common::span<lang> get_supported_langs() const noexcept = 0;
+
+            virtual bool is_semantic_classifier() const noexcept = 0;
     };
 
 } // namespace rena::core

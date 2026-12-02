@@ -40,6 +40,8 @@ namespace rena::classifier_backend::semantic {
             std::string_view get_model_name() const noexcept override;
             core::common::span<core::lang> get_supported_langs() const noexcept override;
 
+            bool is_semantic_classifier() const noexcept override;
+
         private:
             multilingual_e5() = default;
 

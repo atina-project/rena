@@ -54,6 +54,8 @@ core::common::span<core::lang> embedding_gemma::get_supported_langs() const noex
     return supported_langs;
 }
 
+bool embedding_gemma::is_semantic_classifier() const noexcept { return true; }
+
 bool embedding_gemma::_init(const std::vector<core::category>& categories, const llama_backend::config& config) {
     if (!llama_backend::is_inited())
     {

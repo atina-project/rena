@@ -53,6 +53,8 @@ core::common::span<core::lang> multilingual_e5::get_supported_langs() const noex
     return supported_langs;
 }
 
+bool multilingual_e5::is_semantic_classifier() const noexcept { return true; }
+
 bool multilingual_e5::_init(const std::vector<core::category>& categories, const llama_backend::config& config) {
     if (!llama_backend::is_inited())
     {
