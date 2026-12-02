@@ -4,7 +4,7 @@
 #include <cmath>
 
 using namespace rena;
-using namespace rena::classifier_backend::semantic::builtin;
+using namespace rena::classifier_backend::builtin;
 
 void embedding_utils::l2_normalize(std::vector<float>& vec) {
     double sum_sq = 0.0;
