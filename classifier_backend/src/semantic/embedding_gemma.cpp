@@ -1,4 +1,4 @@
-#include "classifier_backend/semantic/embedding_gemma.h"
+#include "rena/classifier_backend/semantic/embedding_gemma.h"
 
 #include "builtin/embedding_utils.h"
 #include "llama.h"

@@ -10,10 +10,10 @@
 #include <utility>
 #include <vector>
 
-#include "classifier_backend/semantic/llama_backend.h"
-#include "core/classifier_interface.h"
-#include "core/common/span.h"
-#include "core/types.h"
+#include "rena/classifier_backend/semantic/llama_backend.h"
+#include "rena/core/classifier_interface.h"
+#include "rena/core/common/span.h"
+#include "rena/core/types.h"
 
 struct llama_model;
 struct llama_context;

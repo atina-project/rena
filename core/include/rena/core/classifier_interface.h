@@ -6,8 +6,8 @@
 #include <string_view>
 #include <vector>
 
-#include "core/common/span.h"
-#include "core/types.h"
+#include "rena/core/common/span.h"
+#include "rena/core/types.h"
 
 namespace rena::core {
 

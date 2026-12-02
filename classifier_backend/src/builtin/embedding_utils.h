@@ -6,8 +6,8 @@
 #include <utility>
 #include <vector>
 
-#include "core/common/span.h"
-#include "core/types.h"
+#include "rena/core/common/span.h"
+#include "rena/core/types.h"
 
 namespace rena::classifier_backend::semantic::builtin::embedding_utils {
 

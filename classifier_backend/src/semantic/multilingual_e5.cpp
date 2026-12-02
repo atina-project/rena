@@ -1,4 +1,5 @@
-#include "classifier_backend/semantic/multilingual_e5.h"
+#include "rena/classifier_backend/semantic/multilingual_e5.h"
+
 #include "builtin/embedding_utils.h"
 #include "llama.h"
 

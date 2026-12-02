@@ -1,7 +1,7 @@
-#include "classifier_backend/semantic/llama_backend.h"
+#include "rena/classifier_backend/semantic/llama_backend.h"
 
-#include "core/log.h"
 #include "llama.h"
+#include "rena/core/log.h"
 
 using namespace rena;
 using namespace rena::classifier_backend::semantic;
