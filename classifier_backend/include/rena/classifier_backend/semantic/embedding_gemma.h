@@ -5,8 +5,8 @@
 #include <vector>
 
 #include "rena/classifier_backend/semantic/llama_backend.h"
-#include "rena/core/classifier_interface.h"
 #include "rena/core/common/span.h"
+#include "rena/core/interface/classifier_interface.h"
 #include "rena/core/types.h"
 
 struct llama_model;
@@ -19,7 +19,7 @@ namespace rena::classifier_backend::builtin {
 
 namespace rena::classifier_backend::semantic {
 
-    class embedding_gemma : public core::classifier_interface {
+    class embedding_gemma : public core::interface::classifier_interface {
 
         public:
             static std::shared_ptr<embedding_gemma> create(const std::vector<core::category>& categories,

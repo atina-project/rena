@@ -11,8 +11,8 @@
 #include <vector>
 
 #include "rena/classifier_backend/semantic/llama_backend.h"
-#include "rena/core/classifier_interface.h"
 #include "rena/core/common/span.h"
+#include "rena/core/interface/classifier_interface.h"
 #include "rena/core/types.h"
 
 struct llama_model;
@@ -25,7 +25,7 @@ namespace rena::classifier_backend::builtin {
 
 namespace rena::classifier_backend::semantic {
 
-    class multilingual_e5 : public core::classifier_interface {
+    class multilingual_e5 : public core::interface::classifier_interface {
         public:
             static std::shared_ptr<multilingual_e5> create(const std::vector<core::category>& categories,
                                                            const llama_backend::config& config);
