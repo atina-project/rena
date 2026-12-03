@@ -13,6 +13,7 @@
 #include "rena/classifier_backend/semantic/llama_backend.h"
 #include "rena/core/common/span.h"
 #include "rena/core/interface/classifier_interface.h"
+#include "rena/core/macros.h"
 #include "rena/core/types.h"
 
 struct llama_model;
@@ -32,10 +33,8 @@ namespace rena::classifier_backend::semantic {
 
         public:
             ~multilingual_e5() override;
-            multilingual_e5(const multilingual_e5&) = delete;
-            multilingual_e5& operator=(const multilingual_e5&) = delete;
-            multilingual_e5(multilingual_e5&&) = delete;
-            multilingual_e5& operator=(multilingual_e5&&) = delete;
+            RENA_DISABLE_COPY_CONSTRUCTOR(multilingual_e5);
+            RENA_DISABLE_MOVE_CONSTRUCTOR(multilingual_e5);
 
             std::vector<core::classification_result>
             classify(const core::classification_input& input,

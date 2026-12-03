@@ -7,6 +7,8 @@
 #include <mutex>
 #include <vector>
 
+#include "rena/core/macros.h"
+
 struct llama_model;
 struct llama_context;
 struct llama_context_params;
@@ -18,10 +20,9 @@ namespace rena::classifier_backend::builtin {
             class ctx_guard {
                 public:
                     ~ctx_guard();
-                    ctx_guard(const ctx_guard&) = delete;
-                    ctx_guard& operator=(const ctx_guard&) = delete;
                     ctx_guard(ctx_guard&& other) noexcept;
                     ctx_guard& operator=(ctx_guard&& other) noexcept;
+                    RENA_DISABLE_COPY_CONSTRUCTOR(ctx_guard);
 
                     llama_context* get() const noexcept;
                     explicit operator bool() const noexcept;
@@ -38,10 +39,8 @@ namespace rena::classifier_backend::builtin {
         public:
             llama_ctx_pool() = default;
             ~llama_ctx_pool();
-            llama_ctx_pool(const llama_ctx_pool&) = delete;
-            llama_ctx_pool& operator=(const llama_ctx_pool&) = delete;
-            llama_ctx_pool(llama_ctx_pool&&) = delete;
-            llama_ctx_pool& operator=(llama_ctx_pool&&) = delete;
+            RENA_DISABLE_COPY_CONSTRUCTOR(llama_ctx_pool);
+            RENA_DISABLE_MOVE_CONSTRUCTOR(llama_ctx_pool);
 
             bool init(llama_model* model, const llama_context_params& params, int n_ctx);
             void free();

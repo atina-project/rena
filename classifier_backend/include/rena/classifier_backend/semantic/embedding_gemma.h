@@ -7,6 +7,7 @@
 #include "rena/classifier_backend/semantic/llama_backend.h"
 #include "rena/core/common/span.h"
 #include "rena/core/interface/classifier_interface.h"
+#include "rena/core/macros.h"
 #include "rena/core/types.h"
 
 struct llama_model;
@@ -27,10 +28,8 @@ namespace rena::classifier_backend::semantic {
 
         public:
             ~embedding_gemma() override;
-            embedding_gemma(const embedding_gemma&) = delete;
-            embedding_gemma& operator=(const embedding_gemma&) = delete;
-            embedding_gemma(embedding_gemma&&) = delete;
-            embedding_gemma& operator=(embedding_gemma&&) = delete;
+            RENA_DISABLE_COPY_CONSTRUCTOR(embedding_gemma);
+            RENA_DISABLE_MOVE_CONSTRUCTOR(embedding_gemma);
 
             std::vector<core::classification_result>
             classify(const core::classification_input& input,
