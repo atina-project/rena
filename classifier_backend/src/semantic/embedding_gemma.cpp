@@ -174,12 +174,12 @@ std::vector<float> embedding_gemma::_encode_text(std::string_view text) {
         batch.logits[i] = 1;
     }
 
-    int32_t rc = llama_decode(ctx, batch);
+    int32_t rc = llama_encode(ctx, batch);
     llama_batch_free(batch);
     if (rc != 0)
     {
         return {};
-    } // decode failed
+    } // encode failed
 
     const float* p_emb = llama_get_embeddings_seq(ctx, 0);
     if (!p_emb)

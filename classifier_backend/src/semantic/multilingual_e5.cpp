@@ -187,12 +187,12 @@ std::vector<float> multilingual_e5::_encode_text(std::string_view text) {
         batch.logits[i] = 1;
     }
 
-    int32_t rc = llama_model_has_encoder(this->_model) ? llama_encode(ctx, batch) : llama_decode(ctx, batch);
+    int32_t rc = llama_encode(ctx, batch);
     llama_batch_free(batch);
     if (rc != 0)
     {
         return {};
-    } // encode / decode failed
+    } // encode failed
 
     const float* p_emb = llama_get_embeddings_seq(ctx, 0);
     if (!p_emb)
