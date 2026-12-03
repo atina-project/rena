@@ -5,6 +5,7 @@ set(RENA_CORE_INCLUDE_DIR "${PROJECT_SOURCE_DIR}/include"
     FORCE
 )
 set(RENA_CORE_SRC_LIST
+    ${PROJECT_SOURCE_DIR}/src/basic_text_normalizer.cpp
     ${PROJECT_SOURCE_DIR}/src/log.cpp
 )
 add_library(${PROJECT_NAME} SHARED
@@ -13,4 +14,6 @@ add_library(${PROJECT_NAME} SHARED
 target_include_directories(${PROJECT_NAME}
     PUBLIC
         ${RENA_CORE_INCLUDE_DIR}
+    PRIVATE
+        ${PROJECT_SOURCE_DIR}/src
 )
