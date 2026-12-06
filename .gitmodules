@@ -1,3 +1,6 @@
 [submodule "third_party/llama.cpp"]
 	path = third_party/llama.cpp
 	url = https://github.com/atina-project/llama.cpp.git
+[submodule "third_party/fastText"]
+	path = third_party/fastText
+	url = https://github.com/atina-project/fastText.git
