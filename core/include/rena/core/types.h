@@ -28,7 +28,7 @@ namespace rena::core {
     }; // enum class lang : uint8_t
 
     struct category {
-        int id;
+        uint32_t id;
         std::string name;
         std::string description;
         std::string prompt;
@@ -45,6 +45,11 @@ namespace rena::core {
         double score;
         double raw_score;
     }; // struct classification_result
+
+    struct lang_detection_result {
+        lang detected_lang = lang::UNKNOWN;
+        double confidence = 0;
+    }; // struct lang_detection_result
 
     // clang-format on
 

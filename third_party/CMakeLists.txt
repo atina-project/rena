@@ -9,7 +9,6 @@ set(FASTTEXT_SRC_LIST
     ${CMAKE_CURRENT_SOURCE_DIR}/fastText/src/dictionary.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/fastText/src/fasttext.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/fastText/src/loss.cc
-    ${CMAKE_CURRENT_SOURCE_DIR}/fastText/src/main.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/fastText/src/matrix.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/fastText/src/meter.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/fastText/src/model.cc
@@ -22,7 +21,7 @@ add_library(fasttext-static STATIC
     ${FASTTEXT_SRC_LIST}
 )
 target_include_directories(fasttext-static
-    PUBLIC
+    SYSTEM PUBLIC
         ${FASTTEXT_INCLUDE_DIR}
 )
 

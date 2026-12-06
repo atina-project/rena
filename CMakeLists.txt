@@ -20,6 +20,7 @@ add_compile_options(-Wall -Wextra)
 
 add_subdirectory(core)
 add_subdirectory(classifier_backend)
+add_subdirectory(lang_detector_backend)
 
 if(RENA_BUILD_TESTS)
     add_subdirectory(test)
