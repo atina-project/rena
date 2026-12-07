@@ -9,6 +9,8 @@
 #include <cstdint>
 #include <functional>
 #include <limits>
+#include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -33,6 +35,9 @@ namespace rena::core::common {
             // clang-format on
 
             using const_iterator = typename std::vector<entry>::const_iterator;
+            using lookup_key_t =
+                std::conditional_t<std::is_same_v<Tkey, std::string> && std::is_same_v<Hash, std::hash<std::string>>,
+                                   std::string_view, const Tkey&>;
 
             static constexpr Tindex MAX_CAPACITY = std::numeric_limits<Tindex>::max();
 
@@ -42,8 +47,12 @@ namespace rena::core::common {
                 this->_entries.reserve(init_capacity);
             }
 
-            bool insert(const Tkey& key, Tvalue value, bool allow_overwrite = true) {
-                uint64_t hash = this->_hash_key(key);
+            template<typename K = Tkey,
+                     std::enable_if_t<
+                         std::is_constructible_v<Tkey, K&&> && std::is_convertible_v<const K&, lookup_key_t>, int> = 0>
+            bool insert(K&& key, Tvalue value, bool allow_overwrite = true) {
+                lookup_key_t probe_key = key;
+                uint64_t hash = this->_hash_key(probe_key);
                 Tindex fp = this->_calc_fingerprint(hash);
                 std::size_t mask = this->_buckets.size() - 1;
                 std::size_t bucket_index = static_cast<std::size_t>(hash) & mask;
@@ -54,7 +63,7 @@ namespace rena::core::common {
                     if (this_bucket.fingerprint == fp)
                     {
                         entry& this_entry = this->_entries[this_bucket.entry_index];
-                        if (this_entry.key == key)
+                        if (this_entry.key == probe_key)
                         {
                             if (!allow_overwrite)
                             {
@@ -84,14 +93,14 @@ namespace rena::core::common {
                 } // load factor > 0.7
 
                 Tindex entry_index = static_cast<Tindex>(this->_entries.size());
-                this->_entries.push_back({ key, std::move(value) });
+                this->_entries.push_back({ Tkey(std::forward<K>(key)), std::move(value) });
                 this->_buckets[bucket_index] = { fp, entry_index };
                 // new key, insert
 
                 return true;
             }
 
-            bool erase(const Tkey& key) {
+            bool erase(lookup_key_t key) {
                 if (this->_entries.empty())
                 {
                     return false;
@@ -169,9 +178,9 @@ namespace rena::core::common {
                 return;
             }
 
-            bool contains(const Tkey& key) const { return this->_find_entry_index(key) != MAX_CAPACITY; }
+            bool contains(lookup_key_t key) const { return this->_find_entry_index(key) != MAX_CAPACITY; }
 
-            const Tvalue* get(const Tkey& key) const {
+            const Tvalue* get(lookup_key_t key) const {
                 Tindex entry_index = this->_find_entry_index(key);
                 if (entry_index == MAX_CAPACITY)
                 {
@@ -180,7 +189,10 @@ namespace rena::core::common {
                 return &this->_entries[entry_index].value;
             }
 
-            Tvalue* get(const Tkey& key) { return const_cast<Tvalue*>(static_cast<const hashmap*>(this)->get(key)); }
+            Tvalue* get(lookup_key_t key) { return const_cast<Tvalue*>(static_cast<const hashmap*>(this)->get(key)); }
+
+            Tvalue& value_at(std::size_t index) noexcept { return this->_entries[index].value; }
+            const Tvalue& value_at(std::size_t index) const noexcept { return this->_entries[index].value; }
 
             void reserve(std::size_t capacity) {
                 this->_entries.reserve(capacity);
@@ -215,10 +227,14 @@ namespace rena::core::common {
             // clang-format on
 
         private:
-            uint64_t _hash_key(const Tkey& key) const {
+            uint64_t _hash_key(lookup_key_t key) const {
                 uint64_t x;
 
-                if constexpr (std::is_same_v<Hash, std::hash<Tkey>>)
+                if constexpr (std::is_same_v<Tkey, std::string> && std::is_same_v<Hash, std::hash<std::string>>)
+                {
+                    x = static_cast<uint64_t>(std::hash<std::string_view>{}(key));
+                } // string / string_view heterogeneous hash
+                else if constexpr (std::is_same_v<Hash, std::hash<Tkey>>)
                 {
                     if constexpr (std::is_integral_v<Tkey> || std::is_enum_v<Tkey>)
                     {
@@ -269,7 +285,7 @@ namespace rena::core::common {
                 return _next_pow2(min_buckets);
             }
 
-            Tindex _find_entry_index(const Tkey& key) const {
+            Tindex _find_entry_index(lookup_key_t key) const {
                 if (this->_entries.empty())
                 {
                     return MAX_CAPACITY;
