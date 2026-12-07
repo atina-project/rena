@@ -5,24 +5,27 @@
 #include "llama.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <thread>
 
 using namespace rena;
 using namespace rena::classifier_backend::semantic;
 
-std::shared_ptr<multilingual_e5> multilingual_e5::create(const std::vector<core::category>& categories,
-                                                         const llama_backend::config& config) {
+std::shared_ptr<multilingual_e5>
+multilingual_e5::create(const multilingual_e5::category_registry_shared_ptr& p_category_registry,
+                        const llama_backend::config& config) {
     std::shared_ptr<multilingual_e5> p_instance(new multilingual_e5());
-    if (!p_instance->_init(categories, config))
+    if (!p_instance->_init(p_category_registry, config))
     {
         return nullptr;
     }
     return p_instance;
 }
 
-std::vector<core::classification_result> multilingual_e5::classify(const core::classification_input& input,
-                                                                   core::common::span<int> candidate_category_ids) {
+std::vector<core::classification_result>
+multilingual_e5::classify(const core::classification_input& input,
+                          core::common::span<core::category_id_t> candidate_category_ids) {
     const std::string& text = input.text;
     auto query_emb = this->_encode_text("passage: " + text);
     if (query_emb.empty())
@@ -30,11 +33,14 @@ std::vector<core::classification_result> multilingual_e5::classify(const core::c
         return {};
     } // failed to encode text
 
-    std::vector<std::pair<int, double>> raw_scores;
-    raw_scores.reserve(this->_category_embds.size());
-    for (const auto& [it_id, it_emb] : this->_category_embds)
+    std::vector<double> raw_scores;
+    raw_scores.reserve(this->_n_categories);
+    for (core::category_id_t i = 0; i < this->_n_categories; i++)
     {
-        raw_scores.emplace_back(it_id, builtin::embedding_utils::dot_product(query_emb, it_emb));
+        raw_scores.emplace_back(builtin::embedding_utils::dot_product(
+            query_emb,
+            core::common::span(this->_category_embds,
+                               static_cast<std::size_t>(i) * static_cast<std::size_t>(this->_n_embd), this->_n_embd)));
     }
 
     const double tau = (this->_temperature > 0) ? this->_temperature : 0.01;
@@ -43,9 +49,9 @@ std::vector<core::classification_result> multilingual_e5::classify(const core::c
 }
 
 multilingual_e5::~multilingual_e5() {
-    this->_ctx_pool.reset();
+    this->_p_ctx_pool.reset();
     // free ctxs
-    llama_model_free(this->_model);
+    llama_model_free(this->_p_model);
     return;
 }
 
@@ -58,28 +64,33 @@ core::common::span<core::lang> multilingual_e5::get_supported_langs() const noex
 
 bool multilingual_e5::is_semantic_classifier() const noexcept { return true; }
 
-bool multilingual_e5::_init(const std::vector<core::category>& categories, const llama_backend::config& config) {
-    if (!llama_backend::is_inited())
+bool multilingual_e5::_init(const multilingual_e5::category_registry_shared_ptr& p_category_registry,
+                            const llama_backend::config& config) {
+    if (!llama_backend::is_inited() || !p_category_registry || p_category_registry->empty())
     {
         return false;
-    } // llama backend not inited
+    }
 
     llama_model_params mparams = llama_model_default_params();
     mparams.load_mode = (config.use_mmap) ? LLAMA_LOAD_MODE_MMAP : LLAMA_LOAD_MODE_NONE;
     mparams.n_gpu_layers = 0; // CPU only
 
-    this->_model = llama_model_load_from_file(config.model_path.string().c_str(), mparams);
-    if (!this->_model)
+    this->_p_model = llama_model_load_from_file(config.model_path.string().c_str(), mparams);
+    if (!this->_p_model)
     {
         return false;
     } // failed to load model
 
     this->_temperature = config.temperature;
-    this->_vocab = llama_model_get_vocab(this->_model);
-    this->_n_embd = llama_model_n_embd(this->_model);
+    this->_p_vocab = llama_model_get_vocab(this->_p_model);
+    this->_n_embd = llama_model_n_embd(this->_p_model);
+    if (this->_n_embd <= 0)
+    {
+        return false;
+    }
 
     char meta_buf[128] = {};
-    if (llama_model_meta_val_str(this->_model, "general.name", meta_buf, sizeof(meta_buf)) > 0)
+    if (llama_model_meta_val_str(this->_p_model, "general.name", meta_buf, sizeof(meta_buf)) > 0)
     {
         this->_model_name = meta_buf;
     } // get model name, set if exists
@@ -103,7 +114,10 @@ bool multilingual_e5::_init(const std::vector<core::category>& categories, const
     }
 
     llama_context_params cparams = llama_context_default_params();
-    uint32_t n_ctx = static_cast<uint32_t>(llama_model_n_ctx_train(this->_model)); // 512
+    const uint32_t n_ctx_train = static_cast<uint32_t>(llama_model_n_ctx_train(this->_p_model)); // 512
+    constexpr uint32_t default_n_ctx = 512; // prevent OOM if config.n_ctx is not set
+    const uint32_t requested_n_ctx = (config.n_ctx > 0) ? static_cast<uint32_t>(config.n_ctx) : default_n_ctx;
+    const uint32_t n_ctx = std::min(requested_n_ctx, n_ctx_train);
     cparams.n_ctx = n_ctx;
     cparams.n_batch = n_ctx;
     cparams.n_ubatch = n_ctx;
@@ -114,15 +128,17 @@ bool multilingual_e5::_init(const std::vector<core::category>& categories, const
     cparams.n_threads = n_threads;
     cparams.n_threads_batch = n_threads;
 
-    this->_ctx_pool = std::make_unique<builtin::llama_ctx_pool>();
-    if (!this->_ctx_pool->init(this->_model, cparams, config.n_ctx_pool))
+    this->_p_ctx_pool = std::make_unique<builtin::llama_ctx_pool>();
+    if (!this->_p_ctx_pool->init(this->_p_model, cparams, config.n_ctx_pool))
     {
         return false;
     } // failed to init ctx pool
 
+    auto category_list = p_category_registry->get_category_list();
+    this->_n_categories = category_list.size();
     this->_category_embds.clear();
-    this->_category_embds.reserve(categories.size());
-    for (const auto& it : categories)
+    this->_category_embds.reserve(this->_n_categories * this->_n_embd);
+    for (const auto& it : category_list)
     {
         std::string text = "query: " + (it.prompt.empty() ? it.description : it.prompt);
         auto emb = this->_encode_text(text);
@@ -130,20 +146,20 @@ bool multilingual_e5::_init(const std::vector<core::category>& categories, const
         {
             return false;
         } // failed to encode text
-        this->_category_embds.emplace_back(it.id, std::move(emb));
+        this->_category_embds.insert(this->_category_embds.end(), emb.begin(), emb.end());
     } // encode all categories
 
     return true;
 }
 
 std::vector<float> multilingual_e5::_encode_text(std::string_view text) {
-    if (!this->_ctx_pool || !this->_vocab)
+    if (!this->_p_ctx_pool || !this->_p_vocab)
     {
         return {};
     }
 
     int32_t n_tokens =
-        -llama_tokenize(this->_vocab, text.data(), static_cast<int32_t>(text.size()), nullptr, 0, true, false);
+        -llama_tokenize(this->_p_vocab, text.data(), static_cast<int32_t>(text.size()), nullptr, 0, true, false);
     if (n_tokens <= 0)
     {
         return {};
@@ -151,14 +167,14 @@ std::vector<float> multilingual_e5::_encode_text(std::string_view text) {
     // calc needed tokens num
 
     std::vector<llama_token> tokens(n_tokens);
-    n_tokens = llama_tokenize(this->_vocab, text.data(), static_cast<int32_t>(text.size()), tokens.data(), n_tokens,
+    n_tokens = llama_tokenize(this->_p_vocab, text.data(), static_cast<int32_t>(text.size()), tokens.data(), n_tokens,
                               true, false);
     if (n_tokens < 0)
     {
         return {};
     } // failed to tokenize
 
-    auto ctx_guard = this->_ctx_pool->acquire();
+    auto ctx_guard = this->_p_ctx_pool->acquire();
     if (!ctx_guard)
     {
         return {};

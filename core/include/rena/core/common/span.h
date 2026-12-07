@@ -33,14 +33,26 @@ namespace rena::core::common {
             span(const std::vector<T>& vec) noexcept
                 : _data(vec.data()),
                   _size(vec.size()) {}
+            span(const std::vector<T>& vec, std::size_t offset, std::size_t count) noexcept {
+                if (offset < vec.size())
+                {
+                    const std::size_t avail = vec.size() - offset;
+                    this->_data = vec.data() + offset;
+                    this->_size = (count < avail) ? count : avail;
+                }
+            }
             span(const std::vector<T>&&) = delete;
+            span(const std::vector<T>&&, std::size_t offset, std::size_t count) = delete;
 
             constexpr const T* data() const noexcept { return this->_data; }
             constexpr std::size_t size() const noexcept { return this->_size; }
             constexpr bool empty() const noexcept { return this->_size == 0; }
             constexpr const T* begin() const noexcept { return this->_data; }
             constexpr const T* end() const noexcept { return this->_data + this->_size; }
+
             constexpr const T& operator[](std::size_t i) const noexcept { return this->_data[i]; }
+            constexpr const T& front() const noexcept { return *this->begin(); }
+            constexpr const T& back() const noexcept { return *(this->end() - 1); }
 
             template<typename U = T>
             constexpr bool contains(const U& value) const noexcept(noexcept(*this->_data == value)) {

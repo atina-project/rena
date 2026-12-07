@@ -23,10 +23,10 @@ void embedding_utils::l2_normalize(std::vector<float>& vec) {
     return;
 }
 
-double embedding_utils::dot_product(const std::vector<float>& a, const std::vector<float>& b) {
+double embedding_utils::dot_product(core::common::span<float> a, core::common::span<float> b) {
     double sum = 0.0;
     std::size_t size = std::min(a.size(), b.size());
-    for (size_t i = 0; i < size; ++i)
+    for (std::size_t i = 0; i < size; ++i)
     {
         sum += static_cast<double>(a[i]) * b[i];
     }
@@ -34,17 +34,17 @@ double embedding_utils::dot_product(const std::vector<float>& a, const std::vect
 }
 
 std::vector<core::classification_result>
-embedding_utils::temperature_softmax(const std::vector<std::pair<int, double>>& raw_scores, double temperature,
-                                     double bg_score, core::common::span<int> category_filter) {
+embedding_utils::temperature_softmax(core::common::span<double> raw_scores, double temperature, double bg_score,
+                                     core::common::span<core::category_id_t> category_filter) {
     if (raw_scores.empty() || temperature <= 0.0)
     {
         return {};
     }
 
-    double max_score = raw_scores.front().second;
-    for (const auto& [_, score] : raw_scores)
+    double max_score = raw_scores.front();
+    for (auto it_score : raw_scores)
     {
-        max_score = std::max(max_score, score);
+        max_score = std::max(max_score, it_score);
     }
     if (bg_score > -1.0)
     {
@@ -52,21 +52,22 @@ embedding_utils::temperature_softmax(const std::vector<std::pair<int, double>>& 
     }
 
     double denom = (bg_score > -1.0) ? std::exp((bg_score - max_score) / temperature) : 0.0;
-    for (const auto& [_, it_score] : raw_scores)
+    for (auto it_score : raw_scores)
     {
         denom += std::exp((it_score - max_score) / temperature);
     }
 
     std::vector<core::classification_result> results;
     results.reserve(raw_scores.size());
-    for (const auto& [it_id, it_raw_score] : raw_scores)
+
+    for (core::category_id_t i = 0; i < raw_scores.size(); i++)
     {
-        if (!category_filter.empty() && !category_filter.contains(it_id))
+        if (!category_filter.empty() && !category_filter.contains(i))
         {
             continue;
         }
-        double score = std::exp((it_raw_score - max_score) / temperature) / denom;
-        results.push_back({ it_id, score, it_raw_score });
+        double score = std::exp((raw_scores[i] - max_score) / temperature) / denom;
+        results.push_back({ i, score, raw_scores[i] });
     }
 
     return results;

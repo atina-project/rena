@@ -3,14 +3,15 @@
 #ifndef RENA_CLASSIFIER_BACKEND_SEMANTIC_MULTILINGUAL_E5_H
 #define RENA_CLASSIFIER_BACKEND_SEMANTIC_MULTILINGUAL_E5_H
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
 #include <string_view>
-#include <utility>
 #include <vector>
 
 #include "rena/classifier_backend/semantic/llama_backend.h"
+#include "rena/core/category_registry.h"
 #include "rena/core/common/span.h"
 #include "rena/core/interface/classifier_interface.h"
 #include "rena/core/macros.h"
@@ -28,7 +29,10 @@ namespace rena::classifier_backend::semantic {
 
     class multilingual_e5 : public core::interface::classifier_interface {
         public:
-            static std::shared_ptr<multilingual_e5> create(const std::vector<core::category>& categories,
+            using category_registry_shared_ptr = std::shared_ptr<const core::category_registry>;
+
+        public:
+            static std::shared_ptr<multilingual_e5> create(const category_registry_shared_ptr& p_category_registry,
                                                            const llama_backend::config& config);
 
         public:
@@ -38,7 +42,7 @@ namespace rena::classifier_backend::semantic {
 
             std::vector<core::classification_result>
             classify(const core::classification_input& input,
-                     core::common::span<int> candidate_category_ids = {}) override;
+                     core::common::span<core::category_id_t> candidate_category_ids = {}) override;
 
             std::string_view get_model_name() const noexcept override;
             core::common::span<core::lang> get_supported_langs() const noexcept override;
@@ -48,18 +52,19 @@ namespace rena::classifier_backend::semantic {
         private:
             multilingual_e5() = default;
 
-            bool _init(const std::vector<core::category>& categories, const llama_backend::config& config);
+            bool _init(const category_registry_shared_ptr& p_category_registry, const llama_backend::config& config);
             std::vector<float> _encode_text(std::string_view text);
 
             std::string _model_name = "multilingual-e5";
 
-            llama_model* _model = nullptr;
-            std::unique_ptr<builtin::llama_ctx_pool> _ctx_pool;
-            const llama_vocab* _vocab = nullptr;
+            llama_model* _p_model = nullptr;
+            std::unique_ptr<builtin::llama_ctx_pool> _p_ctx_pool;
+            const llama_vocab* _p_vocab = nullptr;
+            std::size_t _n_categories = 0;
             int32_t _n_embd = 0;
             float _temperature = 0.01;
 
-            std::vector<std::pair<int, std::vector<float>>> _category_embds;
+            std::vector<float> _category_embds;
     };
 
 } // namespace rena::classifier_backend::semantic
