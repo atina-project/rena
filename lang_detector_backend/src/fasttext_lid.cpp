@@ -4,10 +4,9 @@
 #include "fasttext.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <exception>
-#include <sstream>
-#include <utility>
 #include <vector>
 
 using namespace rena;
@@ -34,22 +33,35 @@ core::lang_detection_result fasttext_lid::detect(std::string_view text) const {
         return {};
     }
 
-    const std::string sanitized_text = this->_sanitize_text(text);
-    if (sanitized_text.empty())
+    std::size_t limit = std::min(text.size(), static_cast<std::size_t>(this->_max_detect_bytes));
+    if (limit < text.size())
+    {
+        while (limit > 0 && (static_cast<unsigned char>(text[limit]) & 0xC0) == 0x80)
+        {
+            limit--;
+        }
+    } // cut lands on a UTF-8 continuation byte
+    const std::string_view slice = text.substr(0, limit);
+
+    thread_local std::vector<int32_t> words;
+    thread_local std::vector<int32_t> labels;
+    thread_local fasttext::Predictions predictions;
+    words.clear();
+    labels.clear();
+    predictions.clear();
+
+    this->_dict->getStringNoNewline(slice, words, labels);
+    this->_model->predict(1, words, predictions, 0);
+    if (predictions.empty())
     {
         return {};
-    } // failed to sanitize text
+    } // failed to predict
 
-    std::istringstream iss(sanitized_text);
-    std::vector<std::pair<fasttext::real, std::string>> predictions;
-
-    if (!this->_model->predictLine(iss, predictions, 1, 0) || predictions.empty())
-    {
-        return {};
-    } // failed to predict or empty prediction
-
-    const double confidence = std::clamp(static_cast<double>(predictions[0].first), 0.0, 1.0);
-    const core::lang detected_lang = this->_parse_lang(predictions[0].second, this->_label_prefix);
+    const double confidence = std::clamp(std::exp(static_cast<double>(predictions[0].first)), 0.0, 1.0);
+    const int32_t label_id = predictions[0].second;
+    const core::lang detected_lang = (label_id >= 0 && static_cast<std::size_t>(label_id) < this->_lang_id_table.size())
+                                         ? this->_lang_id_table[label_id]
+                                         : core::lang::UNKNOWN;
 
     return { detected_lang, confidence };
 }
@@ -281,48 +293,29 @@ bool fasttext_lid::_init(const fs::path& model_path, uint32_t max_detect_bytes) 
     {
         this->_model = std::make_unique<fasttext::FastText>();
         this->_model->loadModel(model_path.string());
-        this->_label_prefix = this->_model->getArgs().label;
+        const auto& args = this->_model->getArgs();
+        if (args.model != fasttext::model_name::sup)
+        {
+            this->_model.reset();
+            return false;
+        } // not supervised model
+
+        this->_dict = this->_model->getDictionary();
         this->_max_detect_bytes = max_detect_bytes;
+
+        const int32_t n_labels = this->_dict->nlabels();
+        this->_lang_id_table.resize(n_labels);
+        for (int32_t i = 0; i < n_labels; i++)
+        {
+            this->_lang_id_table[i] = this->_parse_lang(this->_dict->getLabel(i), args.label);
+        }
     }
     catch (const std::exception&)
     {
         this->_model.reset();
+        this->_dict.reset();
+        this->_lang_id_table.clear();
         return false;
     }
     return true;
-}
-
-std::string fasttext_lid::_sanitize_text(std::string_view text) const {
-    std::size_t limit = std::min(text.size(), static_cast<std::size_t>(this->_max_detect_bytes));
-    if (limit < text.size())
-    {
-        while (limit > 0 && (static_cast<unsigned char>(text[limit]) & 0xC0) == 0x80)
-        {
-            limit--;
-        }
-    } // cut lands on a UTF-8 continuation byte
-
-    std::string out;
-    out.reserve(limit);
-    bool has_non_space = false;
-
-    for (std::size_t i = 0; i < limit; i++)
-    {
-        char c = text[i];
-        if (c == '\r' || c == '\n')
-        {
-            c = ' ';
-        }
-        if (c != ' ' && c != '\t' && c != '\v' && c != '\f')
-        {
-            has_non_space = true;
-        }
-        out.push_back(c);
-    }
-
-    if (!has_non_space)
-    {
-        return "";
-    }
-    return out;
 }

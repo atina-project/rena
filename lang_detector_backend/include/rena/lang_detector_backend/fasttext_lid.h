@@ -6,8 +6,8 @@
 #include <cstdint>
 #include <filesystem>
 #include <memory>
-#include <string>
 #include <string_view>
+#include <vector>
 
 #include "rena/core/interface/lang_detector_interface.h"
 #include "rena/core/macros.h"
@@ -15,6 +15,7 @@
 
 namespace fasttext {
     class FastText;
+    class Dictionary;
 } // namespace fasttext
 
 namespace rena::lang_detector_backend {
@@ -40,10 +41,10 @@ namespace rena::lang_detector_backend {
             fasttext_lid() = default;
 
             bool _init(const std::filesystem::path& model_path, uint32_t max_detect_bytes);
-            std::string _sanitize_text(std::string_view text) const;
 
             std::unique_ptr<fasttext::FastText> _model;
-            std::string _label_prefix;
+            std::shared_ptr<const fasttext::Dictionary> _dict;
+            std::vector<core::lang> _lang_id_table;
             uint32_t _max_detect_bytes = 512;
     }; // class fasttext_lid
 
