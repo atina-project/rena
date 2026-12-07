@@ -42,7 +42,7 @@ namespace rena::core::common {
                 this->_entries.reserve(init_capacity);
             }
 
-            bool insert(const Tkey& key, Tvalue value) {
+            bool insert(const Tkey& key, Tvalue value, bool allow_overwrite = true) {
                 uint64_t hash = this->_hash_key(key);
                 Tindex fp = this->_calc_fingerprint(hash);
                 std::size_t mask = this->_buckets.size() - 1;
@@ -56,6 +56,10 @@ namespace rena::core::common {
                         entry& this_entry = this->_entries[this_bucket.entry_index];
                         if (this_entry.key == key)
                         {
+                            if (!allow_overwrite)
+                            {
+                                return false;
+                            } // same key found but doesn't allow overwrite
                             this_entry.value = std::move(value);
                             return true;
                         } // same key found, write new value

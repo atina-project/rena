@@ -4,6 +4,7 @@
 #define RENA_CORE_TYPES_H
 
 #include <cstdint>
+#include <limits>
 #include <string>
 
 namespace rena::core {
@@ -27,11 +28,22 @@ namespace rena::core {
         UNIVERSAL
     }; // enum class lang : uint8_t
 
+#if defined(RENA_CATEGORY_ID_T_USE_UINT16)
+    using category_id_t = uint16_t;
+#elif defined(RENA_CATEGORY_ID_T_USE_UINT32)
+    using category_id_t = uint32_t;
+#elif defined(RENA_CATEGORY_ID_T_USE_UINT64)
+    using category_id_t = uint64_t;
+#else
+    using category_id_t = uint32_t;
+#endif
+
     struct category {
-        uint32_t id;
         std::string name;
         std::string description;
         std::string prompt;
+
+        static inline constexpr category_id_t INVALID_CATEGORY_ID = std::numeric_limits<category_id_t>::max();
     }; // struct category
 
     struct classification_input {
@@ -41,7 +53,7 @@ namespace rena::core {
     }; // struct classification_input
 
     struct classification_result {
-        int category_id;
+        category_id_t category_id;
         double score;
         double raw_score;
     }; // struct classification_result
