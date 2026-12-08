@@ -10,7 +10,7 @@ Checks: >
   -readability-redundant-control-flow
 
 WarningsAsErrors: ''
-HeaderFilterRegex: '^(include|src|core)/.*'
+HeaderFilterRegex: '(^|/)(core|classifier_backend|lang_detector_backend)/(include|src)/.*'
 
 CheckOptions:
   - key: readability-identifier-naming.NamespaceCase
@@ -19,35 +19,50 @@ CheckOptions:
     value: lower_case
   - key: readability-identifier-naming.StructCase
     value: lower_case
+  - key: readability-identifier-naming.EnumCase
+    value: lower_case
   - key: readability-identifier-naming.TypeAliasCase
     value: lower_case
   - key: readability-identifier-naming.TypedefCase
     value: lower_case
+
   - key: readability-identifier-naming.FunctionCase
     value: lower_case
   - key: readability-identifier-naming.MethodCase
     value: lower_case
-  - key: readability-identifier-naming.PublicMemberCase
+  - key: readability-identifier-naming.ProtectedMethodCase
     value: lower_case
-  - key: readability-identifier-naming.VariableCase
-    value: lower_case
-  - key: readability-identifier-naming.MacroDefinitionCase
-    value: UPPER_CASE
-  - key: readability-identifier-naming.ClassConstantCase
-    value: UPPER_CASE
-
-  - key: readability-identifier-naming.PrivateMemberCase
-    value: lower_case
-  - key: readability-identifier-naming.PrivateMemberPrefix
-    value: '_'
-  - key: readability-identifier-naming.ProtectedMemberCase
-    value: lower_case
-  - key: readability-identifier-naming.ProtectedMemberPrefix
+  - key: readability-identifier-naming.ProtectedMethodPrefix
     value: '_'
   - key: readability-identifier-naming.PrivateMethodCase
     value: lower_case
   - key: readability-identifier-naming.PrivateMethodPrefix
     value: '_'
 
+  - key: readability-identifier-naming.PublicMemberCase
+    value: lower_case
+  - key: readability-identifier-naming.ProtectedMemberCase
+    value: lower_case
+  - key: readability-identifier-naming.ProtectedMemberPrefix
+    value: '_'
+  - key: readability-identifier-naming.PrivateMemberCase
+    value: lower_case
+  - key: readability-identifier-naming.PrivateMemberPrefix
+    value: '_'
+
+  - key: readability-identifier-naming.MacroDefinitionCase
+    value: UPPER_CASE
+  - key: readability-identifier-naming.EnumConstantCase
+    value: UPPER_CASE
+  - key: readability-identifier-naming.ClassConstantCase
+    value: UPPER_CASE
+  - key: readability-identifier-naming.GlobalConstantCase
+    value: UPPER_CASE
+
+  - key: readability-identifier-naming.VariableCase
+    value: lower_case
+  - key: readability-identifier-naming.LocalConstantCase
+    value: lower_case
   - key: readability-identifier-naming.ParameterCase
     value: lower_case
+  
