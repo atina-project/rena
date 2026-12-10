@@ -44,8 +44,7 @@ embedding_gemma::classify(const core::classification_input& input,
     }
 
     const double tau = (this->_temperature > 0) ? this->_temperature : 0.05;
-    constexpr double bg_similarity = -1.0;
-    return builtin::embedding_utils::temperature_softmax(raw_scores, tau, bg_similarity, candidate_category_ids);
+    return builtin::embedding_utils::temperature_softmax(raw_scores, tau, candidate_category_ids);
 }
 
 embedding_gemma::~embedding_gemma() {

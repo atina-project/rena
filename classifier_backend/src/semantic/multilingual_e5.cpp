@@ -45,7 +45,7 @@ multilingual_e5::classify(const core::classification_input& input,
 
     const double tau = (this->_temperature > 0) ? this->_temperature : 0.01;
     constexpr double bg_similarity = 0.75;
-    return builtin::embedding_utils::temperature_softmax(raw_scores, tau, bg_similarity, candidate_category_ids);
+    return builtin::embedding_utils::temperature_softmax(raw_scores, tau, candidate_category_ids, bg_similarity);
 }
 
 multilingual_e5::~multilingual_e5() {

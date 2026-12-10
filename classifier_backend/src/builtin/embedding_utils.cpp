@@ -34,8 +34,9 @@ double embedding_utils::dot_product(core::common::span<float> a, core::common::s
 }
 
 std::vector<core::classification_result>
-embedding_utils::temperature_softmax(core::common::span<double> raw_scores, double temperature, double bg_score,
-                                     core::common::span<core::category_id_t> category_filter) {
+embedding_utils::temperature_softmax(core::common::span<double> raw_scores, double temperature,
+                                     core::common::span<core::category_id_t> category_filter,
+                                     std::optional<double> bg_score) {
     if (raw_scores.empty() || temperature <= 0.0)
     {
         return {};
@@ -46,12 +47,12 @@ embedding_utils::temperature_softmax(core::common::span<double> raw_scores, doub
     {
         max_score = std::max(max_score, it_score);
     }
-    if (bg_score > -1.0)
+    if (bg_score.has_value())
     {
-        max_score = std::max(max_score, bg_score);
+        max_score = std::max(max_score, *bg_score);
     }
 
-    double denom = (bg_score > -1.0) ? std::exp((bg_score - max_score) / temperature) : 0.0;
+    double denom = bg_score.has_value() ? std::exp((*bg_score - max_score) / temperature) : 0.0;
     for (auto it_score : raw_scores)
     {
         denom += std::exp((it_score - max_score) / temperature);
