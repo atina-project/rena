@@ -1,0 +1,67 @@
+categories_path: "./categories.yaml"
+overrides_path: "./overrides.yaml"
+threads: 2
+
+corpus:
+  files:
+    - "./sample_corpus.jsonl"
+  val_ratio: 0.20
+  test_ratio: 0.20
+  dedup: true
+  seed: 42
+
+lexical:
+  tf_mode: "log"                  # binary | log | bm25 | raw
+  bm25_k1: 1.2
+  overlap_mode: "suppress_contained"
+  boundary_mode: "auto_multilingual"
+  scoring_mode: "sigmoid"         # sigmoid (recommended) | softmax
+  softmax_temperature: 1.0
+  default_bias: -2.0
+  automaton: "double_array"
+
+mining:
+  min_df: 2
+  max_df_ratio: 0.50
+  cjk_ngram_min: 2
+  cjk_ngram_max: 4
+  latin_ngram_max: 2
+  use_jieba: true
+  metric: "llr"
+  top_k_per_category: 1000
+  max_total_candidates: 10000
+  min_keyword_chars: 2
+  seed_keywords:
+    dining:
+      - { keyword: "starbucks", boundary_hint: "BOTH" }
+      - { keyword: "kfc", boundary_hint: "BOTH" }
+    transport:
+      - { keyword: "uber", boundary_hint: "BOTH" }
+    shopping:
+      - { keyword: "amazon", boundary_hint: "BOTH" }
+
+fitting:
+  regularization: "elasticnet"    # l1 | elasticnet | l2
+  C: 6.0
+  l1_ratio: 0.60
+  refit_C: 2.0
+  class_weight: null
+  max_iter: 1000
+  min_pos_weight: 0.05
+  min_neg_weight: 0.25
+  allow_negative_weights: true
+  max_categories_per_keyword: 4
+  do_refit: true
+
+calibration:
+  bias_strategy: "precision_targeted" # auto_fit | prior_calibrated | precision_targeted | fixed
+  platt_scaling: false
+  target_accept_threshold: 0.80
+  default_min_precision: 0.90
+  min_precision_support: 3
+  clamp_bias: [-6.0, -0.5]
+  calibrate_softmax_temperature: true
+
+export:
+  formats: ["jsonl", "csv", "bin"]
+  filename_prefix: "expense_weights"

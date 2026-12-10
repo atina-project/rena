@@ -1,5 +1,6 @@
 #include "rena/classifier_backend/lexical/lexical_classifier.h"
 
+#include "builtin/lexical_matching_utils.h"
 #include "builtin/weight_table.h"
 #include "builtin/word_boundary.h"
 #include "rena/core/common/scope.h"
@@ -15,6 +16,7 @@ using namespace rena;
 using namespace rena::classifier_backend;
 using namespace rena::classifier_backend::lexical;
 using lock_guard = std::lock_guard<std::mutex>;
+using raw_hit = builtin::lexical_matching_utils::raw_hit;
 
 constexpr std::size_t STACK_HIT_CAPACITY = 64;
 constexpr std::size_t STACK_CATEGORY_CAPACITY = 128;
@@ -24,12 +26,6 @@ constexpr uint8_t FLAG_CATEGORY_CANDIDATE = 0x02;
 
 namespace rena::classifier_backend::builtin {
     // clang-format off
-
-    struct raw_hit {
-        keyword_id_t keyword_id;
-        std::size_t begin_pos;
-        std::size_t end_pos;
-    }; // struct raw_hit
 
     struct ac_match_context {
         std::string_view text;
@@ -92,7 +88,7 @@ lexical_classifier::classify(const core::classification_input& input,
 
     p_snapshot->p_automaton->match(text, &lexical_classifier::_on_ac_pattern_hit, &mctx);
 
-    builtin::raw_hit* p_hits = mctx.heap_hits.empty() ? mctx.stack_hits : mctx.heap_hits.data();
+    raw_hit* p_hits = mctx.heap_hits.empty() ? mctx.stack_hits : mctx.heap_hits.data();
     std::size_t n_hits = mctx.heap_hits.empty() ? mctx.n_stack_hits : mctx.heap_hits.size();
     if (n_hits == 0)
     {
@@ -100,14 +96,14 @@ lexical_classifier::classify(const core::classification_input& input,
     } // no hits
     // get hits from stack / heap
 
-    n_hits = lexical_classifier::_resolve_hit_overlaps(p_hits, n_hits, cfg.overlap);
+    n_hits = builtin::lexical_matching_utils::resolve_hit_overlaps(p_hits, n_hits, cfg.overlap);
     assert(n_hits > 0);
     // resolve hit overlaps & update hits count after that
 
     if (n_hits > 1)
     {
         std::sort(p_hits, p_hits + n_hits,
-                  [](const builtin::raw_hit& a, const builtin::raw_hit& b) { return a.keyword_id < b.keyword_id; });
+                  [](const raw_hit& a, const raw_hit& b) { return a.keyword_id < b.keyword_id; });
     } // hits may have been sorted with begin_pos & end_pos, resort with kw id
 
     // Accumulate sparse per-category log-odds z_c = b_c + sum_k g(tf_k) * w_{k,c}
@@ -173,7 +169,7 @@ lexical_classifier::classify(const core::classification_input& input,
         }
 
         const std::size_t tf = next_index - index; // term frequency
-        const double tf_scale = lexical_classifier::_calc_term_frequency_scale(tf, cfg.tf, cfg.bm25_k1);
+        const double tf_scale = builtin::lexical_matching_utils::calc_term_frequency_scale(tf, cfg.tf, cfg.bm25_k1);
 
         const auto& keyword_entry = keyword_table[this_keyword_id];
         const category_weight* keyword_weights = weight_table + keyword_entry.weight_offset;
@@ -662,81 +658,6 @@ void lexical_classifier::_on_ac_pattern_hit(const keyword_id_t& keyword_id, std:
     ctx->heap_hits.push_back({ keyword_id, begin_pos, end_pos });
     // normal path
     return;
-}
-
-double lexical_classifier::_calc_term_frequency_scale(std::size_t tf, tf_mode mode, float bm25_k1) noexcept {
-    if (tf <= 1)
-    {
-        return 1.0;
-    }
-
-    switch (mode)
-    {
-        case tf_mode::BINARY:
-            return 1.0;
-        case tf_mode::LOG:
-            return 1.0 + std::log(static_cast<double>(tf));
-        case tf_mode::BM25: {
-            const double d_tf = static_cast<double>(tf);
-            const double k1 = (bm25_k1 > 0.0f) ? static_cast<double>(bm25_k1) : 1.2;
-            return (d_tf * (k1 + 1.0)) / (d_tf + k1);
-        }
-        case tf_mode::RAW:
-        default:
-            return static_cast<double>(tf);
-    }
-}
-
-std::size_t lexical_classifier::_resolve_hit_overlaps(builtin::raw_hit* p_hits, std::size_t n_hits,
-                                                      overlap_mode mode) noexcept {
-    if (n_hits <= 1 || mode == overlap_mode::ALL)
-    {
-        return n_hits;
-    } // keep all hits
-
-    // *hits & n_hits are read from ac match ctx
-
-    std::sort(p_hits, p_hits + n_hits, [](const builtin::raw_hit& a, const builtin::raw_hit& b) {
-        if (a.begin_pos != b.begin_pos)
-        {
-            return a.begin_pos < b.begin_pos;
-        }
-        return a.end_pos > b.end_pos;
-    }); // order by start byte ascending
-    // then longer span first so covering/longest patterns precede shorter ones.
-
-    std::size_t n_hits_left = 0;
-
-    if (mode == overlap_mode::SUPPRESS_CONTAINED)
-    {
-        // Since begin_pos is non-decreasing, any earlier hit j < i has b_j <= b_i.
-        // Thus hit i is completely contained in some earlier hit iff e_i <= max_{j < i} e_j.
-
-        std::size_t max_end = 0;
-        for (std::size_t i = 0; i < n_hits; i++)
-        {
-            if (p_hits[i].end_pos > max_end)
-            {
-                max_end = p_hits[i].end_pos;
-                p_hits[n_hits_left] = p_hits[i];
-                n_hits_left++;
-            }
-        }
-    } // SUPPRESS_CONTAINED
-    else
-    {
-        std::size_t occupied_end = 0;
-        for (std::size_t i = 0; i < n_hits; i++)
-        {
-            if (p_hits[i].begin_pos >= occupied_end)
-            {
-                occupied_end = p_hits[i].end_pos;
-                p_hits[n_hits_left] = p_hits[i];
-                n_hits_left++;
-            }
-        }
-    } // LEFTMOST_LONGEST
-    return n_hits_left;
 }
 
 bool lexical_classifier::_validate_config(const lexical_config& config) noexcept {

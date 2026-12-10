@@ -1,0 +1,30 @@
+categories:
+  - name: dining
+    description: "餐饮美食、外卖、咖啡茶饮、快餐与餐厅消费"
+    prompt: "Expenses for restaurants, takeout food delivery, coffee shops, bakeries, bars, and daily meals."
+    min_precision: 0.90
+
+  - name: transport
+    description: "打车网约车、地铁公交、高铁机票、加油停车与过路费"
+    prompt: "Expenses for ride-hailing, taxis, metro, bus, train tickets, flights, fuel, parking, and highway tolls."
+    min_precision: 0.90
+
+  - name: shopping
+    description: "电商网购、商超百货、服饰数码与日用品购买"
+    prompt: "Expenses for online shopping, supermarkets, convenience stores, apparel, electronics, and household goods."
+    min_precision: 0.90
+
+  - name: housing_utilities
+    description: "房租物业、水电燃气、宽带话费等居家固定支出"
+    prompt: "Expenses for rent, property management, electricity, water, natural gas, broadband internet, and mobile bills."
+    min_precision: 0.90
+
+  - name: entertainment
+    description: "电影演出、游戏充值、视频音乐会员、旅游景点门票"
+    prompt: "Expenses for cinema tickets, video games, streaming subscriptions, concerts, and leisure attractions."
+    min_precision: 0.90
+
+  - name: medical
+    description: "医院挂号、门诊药店购药、体检牙科与医疗保健"
+    prompt: "Expenses for hospital visits, clinics, pharmacies, medicine, dental care, and health checkups."
+    min_precision: 0.90

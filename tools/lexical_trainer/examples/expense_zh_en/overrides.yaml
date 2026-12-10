@@ -1,0 +1,17 @@
+ban_keywords:
+  - "订单"
+
+keyword_overrides:
+  - keyword: "starbucks"
+    boundary_hint: "BOTH"
+    weights:
+      dining: 2.8
+
+  - keyword: "kfc"
+    boundary_hint: "BOTH"
+    add_weights:
+      dining: 0.2
+
+bias_overrides:
+  medical:
+    delta: 0.0

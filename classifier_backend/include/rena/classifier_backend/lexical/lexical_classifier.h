@@ -18,7 +18,6 @@
 #include "rena/core/types.h"
 
 namespace rena::classifier_backend::builtin {
-    struct raw_hit;
     class weight_table;
     struct weight_table_snapshot;
 } // namespace rena::classifier_backend::builtin
@@ -120,9 +119,6 @@ namespace rena::classifier_backend::lexical {
             static void _on_ac_pattern_hit(const keyword_id_t& keyword_id, std::size_t begin_pos, std::size_t end_pos,
                                            void* user_data);
 
-            static double _calc_term_frequency_scale(std::size_t tf, tf_mode mode, float bm25_k1) noexcept;
-            static std::size_t _resolve_hit_overlaps(builtin::raw_hit* hits, std::size_t n_hits,
-                                                     overlap_mode mode) noexcept;
             static bool _validate_config(const lexical_config& config) noexcept;
 
         private:

@@ -1,0 +1,280 @@
+{"text": "星巴克咖啡 美式咖啡", "labels": ["dining"], "lang": "zh", "group": "starbucks"}
+{"text": "STARBUCKS 拿铁早餐", "labels": ["dining"], "lang": "zh", "group": "starbucks"}
+{"text": "ＳＴＡＲＢＵＣＫＳ RESERVE 冷萃", "labels": ["dining"], "lang": "en", "group": "starbucks"}
+{"text": "星巴克(国贸店) 馥芮白", "labels": ["dining"], "lang": "zh", "group": "starbucks"}
+{"text": "瑞幸咖啡 生椰拿铁", "labels": ["dining"], "lang": "zh", "group": "luckin"}
+{"text": "瑞幸咖啡-丝绒拿铁", "labels": ["dining"], "lang": "zh", "group": "luckin"}
+{"text": "LUCKIN COFFEE 美式", "labels": ["dining"], "lang": "en", "group": "luckin"}
+{"text": "喜茶 HEYTEA 多肉葡萄", "labels": ["dining"], "lang": "zh", "group": "heytea"}
+{"text": "喜茶 芝芝莓莓", "labels": ["dining"], "lang": "zh", "group": "heytea"}
+{"text": "奈雪的茶 霸气橙子", "labels": ["dining"], "lang": "zh", "group": "nayuki"}
+{"text": "霸王茶姬 伯牙绝弦", "labels": ["dining"], "lang": "zh", "group": "chagee"}
+{"text": "蜜雪冰城 冰鲜柠檬水", "labels": ["dining"], "lang": "zh", "group": "mixue"}
+{"text": "美团外卖-肯德基KFC宅急送", "labels": ["dining"], "lang": "zh", "group": "kfc"}
+{"text": "肯德基 KFC 香辣鸡腿堡套餐", "labels": ["dining"], "lang": "zh", "group": "kfc"}
+{"text": "KFC 吮指原味鸡", "labels": ["dining"], "lang": "en", "group": "kfc"}
+{"text": "麦当劳 McDonald's 双层吉士汉堡", "labels": ["dining"], "lang": "zh", "group": "mcd"}
+{"text": "麦当劳 麦辣鸡腿堡外卖", "labels": ["dining"], "lang": "zh", "group": "mcd"}
+{"text": "饿了么外卖-沙县小吃拌面扁食", "labels": ["dining"], "lang": "zh", "group": "eleme_lunch"}
+{"text": "美团外卖 麻辣烫午餐", "labels": ["dining"], "lang": "zh", "group": "meituan_lunch"}
+{"text": "饿了么 隆江猪脚饭", "labels": ["dining"], "lang": "zh", "group": "eleme_rice"}
+{"text": "海底捞火锅 晚餐聚餐", "labels": ["dining"], "lang": "zh", "group": "haidilao"}
+{"text": "海底捞 番茄锅底肥牛", "labels": ["dining"], "lang": "zh", "group": "haidilao"}
+{"text": "西贝莜面村 家庭聚餐", "labels": ["dining"], "lang": "zh", "group": "xibei"}
+{"text": "必胜客 Pizza Hut 超级至尊披萨", "labels": ["dining"], "lang": "zh", "group": "pizzahut"}
+{"text": "达美乐比萨 Domino's 外卖", "labels": ["dining"], "lang": "zh", "group": "dominos"}
+{"text": "Uber Eats - Chipotle Burrito Bowl", "labels": ["dining"], "lang": "en", "group": "ubereats"}
+{"text": "UBER EATS DINNER DELIVERY", "labels": ["dining"], "lang": "en", "group": "ubereats"}
+{"text": "DoorDash Sushi Takeout", "labels": ["dining"], "lang": "en", "group": "doordash"}
+{"text": "Costa Coffee Latte", "labels": ["dining"], "lang": "en", "group": "costa"}
+{"text": "蓝蛙餐厅 Blue Frog 汉堡晚餐", "labels": ["dining"], "lang": "zh", "group": "bluefrog"}
+{"text": "滴滴出行 快车打车", "labels": ["transport"], "lang": "zh", "group": "didi"}
+{"text": "滴滴打车 机场接送机", "labels": ["transport"], "lang": "zh", "group": "didi"}
+{"text": "滴滴特惠快车", "labels": ["transport"], "lang": "zh", "group": "didi"}
+{"text": "高德打车 网约车行程", "labels": ["transport"], "lang": "zh", "group": "amap_taxi"}
+{"text": "高德地图聚合打车", "labels": ["transport"], "lang": "zh", "group": "amap_taxi"}
+{"text": "T3出行 网约车", "labels": ["transport"], "lang": "zh", "group": "t3"}
+{"text": "Uber Trip Downtown Ride", "labels": ["transport"], "lang": "en", "group": "uber"}
+{"text": "UBER *TRIP HELP.UBER.COM", "labels": ["transport"], "lang": "en", "group": "uber"}
+{"text": "Lyft Ride Airport", "labels": ["transport"], "lang": "en", "group": "lyft"}
+{"text": "北京地铁 乘车码", "labels": ["transport"], "lang": "zh", "group": "metro_bj"}
+{"text": "上海地铁 Metro 大都会乘车", "labels": ["transport"], "lang": "zh", "group": "metro_sh"}
+{"text": "深圳通公交地铁乘车码", "labels": ["transport"], "lang": "zh", "group": "metro_sz"}
+{"text": "铁路12306 高铁二等座车票", "labels": ["transport"], "lang": "zh", "group": "12306"}
+{"text": "中国铁路12306 动车购票", "labels": ["transport"], "lang": "zh", "group": "12306"}
+{"text": "携程机票 东方航空航班", "labels": ["transport"], "lang": "zh", "group": "flight_ctrip"}
+{"text": "南方航空 机票预订", "labels": ["transport"], "lang": "zh", "group": "flight_csair"}
+{"text": "去哪儿网 火车票机票", "labels": ["transport"], "lang": "zh", "group": "qunar"}
+{"text": "中国石化 加油站95号汽油", "labels": ["transport"], "lang": "zh", "group": "sinopec"}
+{"text": "中石化 易捷加油充值", "labels": ["transport"], "lang": "zh", "group": "sinopec"}
+{"text": "中国石油 加油92号汽油", "labels": ["transport"], "lang": "zh", "group": "petrochina"}
+{"text": "壳牌 Shell 加油站", "labels": ["transport"], "lang": "zh", "group": "shell"}
+{"text": "ETC高速公路通行费", "labels": ["transport"], "lang": "zh", "group": "etc"}
+{"text": "万达广场地下停车场 停车费", "labels": ["transport"], "lang": "zh", "group": "parking"}
+{"text": "ETCP智慧停车费", "labels": ["transport"], "lang": "zh", "group": "parking"}
+{"text": "哈啰单车 骑行月卡", "labels": ["transport"], "lang": "zh", "group": "hellobike"}
+{"text": "美团单车 骑行卡", "labels": ["transport"], "lang": "zh", "group": "meituan_bike"}
+{"text": "特来电 汽车充电桩充电", "labels": ["transport"], "lang": "zh", "group": "ev_charge"}
+{"text": "国家电网 e充电 汽车充电", "labels": ["transport"], "lang": "zh", "group": "ev_charge"}
+{"text": "顺风车 跨城拼车", "labels": ["transport"], "lang": "zh", "group": "carpool"}
+{"text": "机场大巴 专线车票", "labels": ["transport"], "lang": "zh", "group": "airport_bus"}
+{"text": "淘宝平台购物-无线蓝牙耳机", "labels": ["shopping"], "lang": "zh", "group": "taobao"}
+{"text": "淘宝天猫超市 日用百货", "labels": ["shopping"], "lang": "zh", "group": "taobao"}
+{"text": "天猫旗舰店 运动鞋服饰", "labels": ["shopping"], "lang": "zh", "group": "tmall"}
+{"text": "京东自营 数码配件", "labels": ["shopping"], "lang": "zh", "group": "jd"}
+{"text": "京东商城 家用电器购买", "labels": ["shopping"], "lang": "zh", "group": "jd"}
+{"text": "拼多多百亿补贴 抽纸生活用品", "labels": ["shopping"], "lang": "zh", "group": "pdd"}
+{"text": "拼多多 网购日常用品", "labels": ["shopping"], "lang": "zh", "group": "pdd"}
+{"text": "Amazon.com Marketplace Order", "labels": ["shopping"], "lang": "en", "group": "amazon"}
+{"text": "AMAZON MKTPL*US Electronics", "labels": ["shopping"], "lang": "en", "group": "amazon"}
+{"text": "盒马鲜生 超市生鲜百货", "labels": ["shopping"], "lang": "zh", "group": "hema"}
+{"text": "山姆会员商店 Sam's Club 超市采购", "labels": ["shopping"], "lang": "zh", "group": "sams"}
+{"text": "沃尔玛超市 Walmart 日用品", "labels": ["shopping"], "lang": "zh", "group": "walmart"}
+{"text": "永辉超市 生活日用采购", "labels": ["shopping"], "lang": "zh", "group": "yonghui"}
+{"text": "Costco 开市客 超市购物", "labels": ["shopping"], "lang": "zh", "group": "costco"}
+{"text": "7-ELEVEn 便利店购物", "labels": ["shopping"], "lang": "zh", "group": "711"}
+{"text": "全家便利店 FamilyMart 购物", "labels": ["shopping"], "lang": "zh", "group": "familymart"}
+{"text": "罗森便利店 Lawson 日用品", "labels": ["shopping"], "lang": "zh", "group": "lawson"}
+{"text": "优衣库 UNIQLO 服装外套", "labels": ["shopping"], "lang": "zh", "group": "uniqlo"}
+{"text": "无印良品 MUJI 家居用品", "labels": ["shopping"], "lang": "zh", "group": "muji"}
+{"text": "宜家家居 IKEA 收纳家具", "labels": ["shopping"], "lang": "zh", "group": "ikea"}
+{"text": "名创优品 MINISO 百货", "labels": ["shopping"], "lang": "zh", "group": "miniso"}
+{"text": "Apple Store 零售店 配件", "labels": ["shopping"], "lang": "en", "group": "apple_store"}
+{"text": "小米之家 智能家居购物", "labels": ["shopping"], "lang": "zh", "group": "xiaomi"}
+{"text": "屈臣氏 Watsons 护肤日用品", "labels": ["shopping"], "lang": "zh", "group": "watsons"}
+{"text": "丝芙兰 Sephora 化妆品购物", "labels": ["shopping"], "lang": "zh", "group": "sephora"}
+{"text": "迪卡侬 Decathlon 运动装备", "labels": ["shopping"], "lang": "zh", "group": "decathlon"}
+{"text": "耐克 Nike 官方旗舰店球鞋", "labels": ["shopping"], "lang": "zh", "group": "nike"}
+{"text": "阿迪达斯 adidas 运动服饰", "labels": ["shopping"], "lang": "zh", "group": "adidas"}
+{"text": "Target Store Household Goods", "labels": ["shopping"], "lang": "en", "group": "target"}
+{"text": "得物App 潮牌球鞋网购", "labels": ["shopping"], "lang": "zh", "group": "poizon"}
+{"text": "链家自如 房屋月度房租", "labels": ["housing_utilities"], "lang": "zh", "group": "ziroom"}
+{"text": "自如友家 房租租金账单", "labels": ["housing_utilities"], "lang": "zh", "group": "ziroom"}
+{"text": "我爱我家 房屋租赁房租", "labels": ["housing_utilities"], "lang": "zh", "group": "5i5j"}
+{"text": "贝壳找房 月付房租", "labels": ["housing_utilities"], "lang": "zh", "group": "beike"}
+{"text": "万科物业 物业管理费", "labels": ["housing_utilities"], "lang": "zh", "group": "property_fee"}
+{"text": "小区物业费 季度缴费", "labels": ["housing_utilities"], "lang": "zh", "group": "property_fee"}
+{"text": "国家电网 家庭电费缴费", "labels": ["housing_utilities"], "lang": "zh", "group": "electricity"}
+{"text": "网上国网 电费充值", "labels": ["housing_utilities"], "lang": "zh", "group": "electricity"}
+{"text": "南方电网 居民电费", "labels": ["housing_utilities"], "lang": "zh", "group": "electricity"}
+{"text": "自来水公司 家庭水费缴费", "labels": ["housing_utilities"], "lang": "zh", "group": "water"}
+{"text": "水务集团 生活水费", "labels": ["housing_utilities"], "lang": "zh", "group": "water"}
+{"text": "新奥燃气 天然气燃气费", "labels": ["housing_utilities"], "lang": "zh", "group": "gas"}
+{"text": "港华燃气 煤气燃气费缴费", "labels": ["housing_utilities"], "lang": "zh", "group": "gas"}
+{"text": "北京燃气 居民燃气费", "labels": ["housing_utilities"], "lang": "zh", "group": "gas"}
+{"text": "中国移动 手机话费充值", "labels": ["housing_utilities"], "lang": "zh", "group": "cmcc"}
+{"text": "中国联通 宽带及话费账单", "labels": ["housing_utilities"], "lang": "zh", "group": "cucc"}
+{"text": "中国电信 家庭光纤宽带费", "labels": ["housing_utilities"], "lang": "zh", "group": "ctcc"}
+{"text": "移动宽带 家庭网络月费", "labels": ["housing_utilities"], "lang": "zh", "group": "broadband"}
+{"text": "供暖公司 冬季取暖费供暖费", "labels": ["housing_utilities"], "lang": "zh", "group": "heating"}
+{"text": "Apartment Rent Monthly Payment", "labels": ["housing_utilities"], "lang": "en", "group": "rent_en"}
+{"text": "ConEdison Electric Bill", "labels": ["housing_utilities"], "lang": "en", "group": "electric_en"}
+{"text": "AT&T Fiber Internet Bill", "labels": ["housing_utilities"], "lang": "en", "group": "att_en"}
+{"text": "Verizon Wireless Phone Bill", "labels": ["housing_utilities"], "lang": "en", "group": "verizon_en"}
+{"text": "Comcast Xfinity Broadband Bill", "labels": ["housing_utilities"], "lang": "en", "group": "comcast_en"}
+{"text": "居住公寓 水电燃气综合费", "labels": ["housing_utilities"], "lang": "zh", "group": "apt_util"}
+{"text": "住房公积金还房贷月供", "labels": ["housing_utilities"], "lang": "zh", "group": "mortgage"}
+{"text": "保利物业 小区停车及物业费", "labels": ["housing_utilities"], "lang": "zh", "group": "poly_prop"}
+{"text": "绿城物业服务费", "labels": ["housing_utilities"], "lang": "zh", "group": "greentown"}
+{"text": "广电网络 有线电视宽带费", "labels": ["housing_utilities"], "lang": "zh", "group": "cable_tv"}
+{"text": "公寓管家 水费电费账单", "labels": ["housing_utilities"], "lang": "zh", "group": "apt_bill"}
+{"text": "猫眼电影 影城电影票", "labels": ["entertainment"], "lang": "zh", "group": "maoyan"}
+{"text": "淘票票 IMAX电影票", "labels": ["entertainment"], "lang": "zh", "group": "taopiaopiao"}
+{"text": "万达影城 电影票两张", "labels": ["entertainment"], "lang": "zh", "group": "wandacinema"}
+{"text": "CGV影城 电影观影", "labels": ["entertainment"], "lang": "zh", "group": "cgv"}
+{"text": "大麦网 演唱会门票", "labels": ["entertainment"], "lang": "zh", "group": "damai"}
+{"text": "秀动 Livehouse 演出门票", "labels": ["entertainment"], "lang": "zh", "group": "showstart"}
+{"text": "Steam 游戏平台购买", "labels": ["entertainment"], "lang": "en", "group": "steam"}
+{"text": "STEAM GAMES *VALVE", "labels": ["entertainment"], "lang": "en", "group": "steam"}
+{"text": "Nintendo eShop Switch 游戏", "labels": ["entertainment"], "lang": "en", "group": "nintendo"}
+{"text": "PlayStation Store PSN 游戏充值", "labels": ["entertainment"], "lang": "en", "group": "psn"}
+{"text": "王者荣耀 游戏点券充值", "labels": ["entertainment"], "lang": "zh", "group": "tencent_game"}
+{"text": "原神 米哈游 游戏月卡充值", "labels": ["entertainment"], "lang": "zh", "group": "mihoyo"}
+{"text": "哔哩哔哩 B站大会员续费", "labels": ["entertainment"], "lang": "zh", "group": "bilibili"}
+{"text": "爱奇艺 黄金VIP视频会员", "labels": ["entertainment"], "lang": "zh", "group": "iqiyi"}
+{"text": "腾讯视频 VIP会员包月", "labels": ["entertainment"], "lang": "zh", "group": "qqvideo"}
+{"text": "网易云音乐 黑胶VIP会员", "labels": ["entertainment"], "lang": "zh", "group": "netease_music"}
+{"text": "QQ音乐 绿钻豪华会员", "labels": ["entertainment"], "lang": "zh", "group": "qqmusic"}
+{"text": "Spotify Premium Subscription", "labels": ["entertainment"], "lang": "en", "group": "spotify"}
+{"text": "Netflix Monthly Streaming", "labels": ["entertainment"], "lang": "en", "group": "netflix"}
+{"text": "YouTube Premium 会员订阅", "labels": ["entertainment"], "lang": "en", "group": "youtube"}
+{"text": "上海迪士尼乐园 景区门票", "labels": ["entertainment"], "lang": "zh", "group": "disney"}
+{"text": "环球影城 游乐园门票", "labels": ["entertainment"], "lang": "zh", "group": "universal"}
+{"text": "纯K KTV 欢唱包厢", "labels": ["entertainment"], "lang": "zh", "group": "ktv"}
+{"text": "密室逃脱剧本杀 娱乐", "labels": ["entertainment"], "lang": "zh", "group": "larp"}
+{"text": "博物馆景区游览门票", "labels": ["entertainment"], "lang": "zh", "group": "museum"}
+{"text": "网咖上网 游戏包夜", "labels": ["entertainment"], "lang": "zh", "group": "netcafe"}
+{"text": "喜马拉雅 音频会员年卡", "labels": ["entertainment"], "lang": "zh", "group": "ximalaya"}
+{"text": "Apple Arcade 游戏订阅", "labels": ["entertainment"], "lang": "en", "group": "arcade"}
+{"text": "AMC Theatres Movie Ticket", "labels": ["entertainment"], "lang": "en", "group": "amc"}
+{"text": "Twitch Channel Subscription", "labels": ["entertainment"], "lang": "en", "group": "twitch"}
+{"text": "北京协和医院 门诊挂号费", "labels": ["medical"], "lang": "zh", "group": "pumch"}
+{"text": "人民医院 门诊缴费医药费", "labels": ["medical"], "lang": "zh", "group": "peoples_hosp"}
+{"text": "第一医院 医疗检查化验费", "labels": ["medical"], "lang": "zh", "group": "first_hosp"}
+{"text": "华西医院 专科挂号诊察费", "labels": ["medical"], "lang": "zh", "group": "huaxi"}
+{"text": "中山医院 医院门诊药费", "labels": ["medical"], "lang": "zh", "group": "zhongshan"}
+{"text": "同仁堂大药房 药品购药", "labels": ["medical"], "lang": "zh", "group": "tongrentang"}
+{"text": "海王星辰大药房 感冒药购药", "labels": ["medical"], "lang": "zh", "group": "neptunus"}
+{"text": "老百姓大药房 处方药品", "labels": ["medical"], "lang": "zh", "group": "lbx_pharm"}
+{"text": "益丰大药房 消炎药购买", "labels": ["medical"], "lang": "zh", "group": "yifeng"}
+{"text": "美团买药-24小时药店购药", "labels": ["medical"], "lang": "zh", "group": "meituan_med"}
+{"text": "京东大药房 医药保健药品", "labels": ["medical"], "lang": "zh", "group": "jd_med"}
+{"text": "阿里健康大药房 医疗用品", "labels": ["medical"], "lang": "zh", "group": "alihealth"}
+{"text": "瑞尔齿科 牙科洗牙洁牙", "labels": ["medical"], "lang": "zh", "group": "dental_arrail"}
+{"text": "拜博口腔 牙科补牙治疗", "labels": ["medical"], "lang": "zh", "group": "dental_bybo"}
+{"text": "口腔医院 牙齿正畸医疗费", "labels": ["medical"], "lang": "zh", "group": "dental_hosp"}
+{"text": "美年大健康 年度体检套餐", "labels": ["medical"], "lang": "zh", "group": "health_meinian"}
+{"text": "爱康国宾 健康体检中心", "labels": ["medical"], "lang": "zh", "group": "health_ikang"}
+{"text": "慈铭体检 入职体检医疗", "labels": ["medical"], "lang": "zh", "group": "health_ciming"}
+{"text": "CVS Pharmacy Prescription", "labels": ["medical"], "lang": "en", "group": "cvs"}
+{"text": "Walgreens Pharmacy Medicine", "labels": ["medical"], "lang": "en", "group": "walgreens"}
+{"text": "Dental Clinic Checkup Fee", "labels": ["medical"], "lang": "en", "group": "dental_en"}
+{"text": "Hospital Outpatient Clinic Copay", "labels": ["medical"], "lang": "en", "group": "hosp_en"}
+{"text": "社区卫生服务中心 疫苗接种", "labels": ["medical"], "lang": "zh", "group": "vaccine"}
+{"text": "眼科医院 验光配镜医疗检查", "labels": ["medical"], "lang": "zh", "group": "eye_hosp"}
+{"text": "中医院 理疗针灸挂号", "labels": ["medical"], "lang": "zh", "group": "tcm_hosp"}
+{"text": "妇幼保健院 医院产检挂号", "labels": ["medical"], "lang": "zh", "group": "mch_hosp"}
+{"text": "叮当快药 药店送药上门", "labels": ["medical"], "lang": "zh", "group": "dingdang"}
+{"text": "大参林大药房 医疗器械创可贴", "labels": ["medical"], "lang": "zh", "group": "dashenlin"}
+{"text": "微医互联网医院 在线问诊", "labels": ["medical"], "lang": "zh", "group": "wedoctor"}
+{"text": "好大夫在线 图文问诊费", "labels": ["medical"], "lang": "zh", "group": "haodf"}
+{"text": "扫二维码付款", "labels": [], "lang": "zh", "group": "noise_qr"}
+{"text": "微信转账给朋友", "labels": [], "lang": "zh", "group": "noise_transfer1"}
+{"text": "支付宝个人转账", "labels": [], "lang": "zh", "group": "noise_transfer2"}
+{"text": "微信红包 恭喜发财", "labels": [], "lang": "zh", "group": "noise_redpacket"}
+{"text": "信用卡自动还款", "labels": [], "lang": "zh", "group": "noise_repay1"}
+{"text": "花呗月度账单还款", "labels": [], "lang": "zh", "group": "noise_repay2"}
+{"text": "余额宝转入理财", "labels": [], "lang": "zh", "group": "noise_wealth1"}
+{"text": "零钱提现到银行卡", "labels": [], "lang": "zh", "group": "noise_withdraw"}
+{"text": "银行卡活期利息收入", "labels": [], "lang": "zh", "group": "noise_interest"}
+{"text": "公司报销款到账", "labels": [], "lang": "zh", "group": "noise_reimburse"}
+{"text": "工资代发入账", "labels": [], "lang": "zh", "group": "noise_salary"}
+{"text": "亲属卡代付扣款", "labels": [], "lang": "zh", "group": "noise_family"}
+{"text": "转账备注 借款归还", "labels": [], "lang": "zh", "group": "noise_loan"}
+{"text": "商户退款退回原账户", "labels": [], "lang": "zh", "group": "noise_refund"}
+{"text": "个人收款码收款", "labels": [], "lang": "zh", "group": "noise_collect"}
+{"text": "P2P Transfer to Alex", "labels": [], "lang": "en", "group": "noise_p2p"}
+{"text": "ATM Cash Withdrawal", "labels": [], "lang": "en", "group": "noise_atm"}
+{"text": "Credit Card Autopay", "labels": [], "lang": "en", "group": "noise_cc"}
+{"text": "Direct Deposit Payroll", "labels": [], "lang": "en", "group": "noise_payroll"}
+{"text": "Internal Account Transfer", "labels": [], "lang": "en", "group": "noise_internal"}
+{"text": "Wire Transfer Incoming", "labels": [], "lang": "en", "group": "noise_wire"}
+{"text": "哈哈好的没问题", "labels": [], "lang": "zh", "group": "noise_chat1"}
+{"text": "今天天气真不错", "labels": [], "lang": "zh", "group": "noise_chat2"}
+{"text": "收到请回复", "labels": [], "lang": "zh", "group": "noise_chat3"}
+{"text": "测试备注订单号123456", "labels": [], "lang": "zh", "group": "noise_misc1"}
+{"text": "普通交易流水记录", "labels": [], "lang": "zh", "group": "noise_misc2"}
+{"text": "线下POS机刷卡消费", "labels": [], "lang": "zh", "group": "noise_pos"}
+{"text": "快捷支付扣款", "labels": [], "lang": "zh", "group": "noise_quickpay"}
+{"text": "银联在线无卡支付", "labels": [], "lang": "zh", "group": "noise_unionpay"}
+{"text": "自动续费扣款通知", "labels": [], "lang": "zh", "group": "noise_autopay"}
+{"text": "Manner Coffee 精品拿铁咖啡", "labels": ["dining"], "lang": "zh", "group": "manner"}
+{"text": "M Stand 燕麦拿铁咖啡", "labels": ["dining"], "lang": "zh", "group": "mstand"}
+{"text": "Peet's Coffee 皮爷咖啡", "labels": ["dining"], "lang": "zh", "group": "peets"}
+{"text": "太二酸菜鱼 餐厅晚餐", "labels": ["dining"], "lang": "zh", "group": "taier"}
+{"text": "外婆家 杭帮菜餐厅聚餐", "labels": ["dining"], "lang": "zh", "group": "waipojia"}
+{"text": "绿茶餐厅 美食堂食", "labels": ["dining"], "lang": "zh", "group": "greentea"}
+{"text": "汉堡王 Burger King 皇堡套餐", "labels": ["dining"], "lang": "zh", "group": "bk"}
+{"text": "德克士 炸鸡汉堡外卖", "labels": ["dining"], "lang": "zh", "group": "dicos"}
+{"text": "Chipotle Mexican Grill Takeout", "labels": ["dining"], "lang": "en", "group": "chipotle"}
+{"text": "Sweetgreen Salad Lunch Order", "labels": ["dining"], "lang": "en", "group": "sweetgreen"}
+{"text": "曹操出行 网约车打车", "labels": ["transport"], "lang": "zh", "group": "caocao"}
+{"text": "享道出行 专车打车", "labels": ["transport"], "lang": "zh", "group": "xiangdao"}
+{"text": "花小猪打车 特惠快车", "labels": ["transport"], "lang": "zh", "group": "huaxiaozhu"}
+{"text": "青桔单车 共享单车骑行", "labels": ["transport"], "lang": "zh", "group": "qingju"}
+{"text": "永安行 共享单车月卡", "labels": ["transport"], "lang": "zh", "group": "yongan"}
+{"text": "广州地铁 羊城通乘车", "labels": ["transport"], "lang": "zh", "group": "metro_gz"}
+{"text": "杭州地铁 支付宝乘车码", "labels": ["transport"], "lang": "zh", "group": "metro_hz"}
+{"text": "中国国航 机票购买", "labels": ["transport"], "lang": "zh", "group": "airchina"}
+{"text": "海南航空 国内航班机票", "labels": ["transport"], "lang": "zh", "group": "hnair"}
+{"text": "道达尔 Total 加油站汽油", "labels": ["transport"], "lang": "zh", "group": "total_gas"}
+{"text": "唯品会 品牌特卖服饰网购", "labels": ["shopping"], "lang": "zh", "group": "vip"}
+{"text": "苏宁易购 数码家电购物", "labels": ["shopping"], "lang": "zh", "group": "suning"}
+{"text": "小红书商城 美妆日用品网购", "labels": ["shopping"], "lang": "zh", "group": "xhs"}
+{"text": "大润发超市 日用百货采购", "labels": ["shopping"], "lang": "zh", "group": "rtmart"}
+{"text": "家乐福超市 Carrefour 购物", "labels": ["shopping"], "lang": "zh", "group": "carrefour"}
+{"text": "物美超市 多点生活日用品", "labels": ["shopping"], "lang": "zh", "group": "wumei"}
+{"text": "ZARA 服装门店服饰购物", "labels": ["shopping"], "lang": "zh", "group": "zara"}
+{"text": "H&M 服装店外套购买", "labels": ["shopping"], "lang": "zh", "group": "hm"}
+{"text": "Best Buy Electronics Store Order", "labels": ["shopping"], "lang": "en", "group": "bestbuy"}
+{"text": "Walmart Supercenter Shopping", "labels": ["shopping"], "lang": "en", "group": "walmart_en"}
+{"text": "蛋壳公寓 房租租金月付", "labels": ["housing_utilities"], "lang": "zh", "group": "danke"}
+{"text": "个人房东 房屋房租转账", "labels": ["housing_utilities"], "lang": "zh", "group": "landlord"}
+{"text": "泊寓长租公寓 房租账单", "labels": ["housing_utilities"], "lang": "zh", "group": "boyu"}
+{"text": "华润物业 住宅物业费", "labels": ["housing_utilities"], "lang": "zh", "group": "cr_prop"}
+{"text": "碧桂园物业 小区物业管理费", "labels": ["housing_utilities"], "lang": "zh", "group": "bgy_prop"}
+{"text": "城市供水 水费生活缴费", "labels": ["housing_utilities"], "lang": "zh", "group": "city_water"}
+{"text": "国家电网 居民电费生活缴费", "labels": ["housing_utilities"], "lang": "zh", "group": "grid_elec"}
+{"text": "中国燃气 居民燃气费缴费", "labels": ["housing_utilities"], "lang": "zh", "group": "chinagas"}
+{"text": "T-Mobile Wireless Phone Bill", "labels": ["housing_utilities"], "lang": "en", "group": "tmobile"}
+{"text": "PG&E Electric & Gas Utility Bill", "labels": ["housing_utilities"], "lang": "en", "group": "pge"}
+{"text": "优酷视频 VIP会员订阅", "labels": ["entertainment"], "lang": "zh", "group": "youku"}
+{"text": "芒果TV 视频会员月卡", "labels": ["entertainment"], "lang": "zh", "group": "mgtv"}
+{"text": "酷狗音乐 会员续费", "labels": ["entertainment"], "lang": "zh", "group": "kugou"}
+{"text": "猫眼演出 话剧演唱会门票", "labels": ["entertainment"], "lang": "zh", "group": "maoyan_show"}
+{"text": "摩天轮票务 音乐节门票", "labels": ["entertainment"], "lang": "zh", "group": "moretickets"}
+{"text": "保利剧院 音乐会演出门票", "labels": ["entertainment"], "lang": "zh", "group": "poly_theater"}
+{"text": "和平精英 游戏点券充值", "labels": ["entertainment"], "lang": "zh", "group": "hpjy"}
+{"text": "Epic Games Store 游戏购买", "labels": ["entertainment"], "lang": "en", "group": "epic"}
+{"text": "Disney+ Streaming Subscription", "labels": ["entertainment"], "lang": "en", "group": "disneyplus"}
+{"text": "Hulu Monthly Streaming Subscription", "labels": ["entertainment"], "lang": "en", "group": "hulu"}
+{"text": "瑞金医院 医院门诊挂号", "labels": ["medical"], "lang": "zh", "group": "ruijin"}
+{"text": "天坛医院 门诊医疗检查费", "labels": ["medical"], "lang": "zh", "group": "tiantan"}
+{"text": "国大药房 药品购药账单", "labels": ["medical"], "lang": "zh", "group": "guoda"}
+{"text": "一心堂大药房 常用药购买", "labels": ["medical"], "lang": "zh", "group": "yixintang"}
+{"text": "泰康拜博口腔 牙科洗牙", "labels": ["medical"], "lang": "zh", "group": "taikang_dental"}
+{"text": "佳美口腔 牙科诊疗费", "labels": ["medical"], "lang": "zh", "group": "jiamei_dental"}
+{"text": "公立医院体检中心 年度体检", "labels": ["medical"], "lang": "zh", "group": "pub_checkup"}
+{"text": "瑞慈体检 健康体检套餐", "labels": ["medical"], "lang": "zh", "group": "rich_health"}
+{"text": "Rite Aid Pharmacy Medicine", "labels": ["medical"], "lang": "en", "group": "riteaid"}
+{"text": "Urgent Care Medical Clinic Visit", "labels": ["medical"], "lang": "en", "group": "urgent_care"}
+{"text": "网银跨行转账汇款", "labels": [], "lang": "zh", "group": "noise_bank_tf"}
+{"text": "余额提现手续费", "labels": [], "lang": "zh", "group": "noise_fee"}
+{"text": "基金定投申购扣款", "labels": [], "lang": "zh", "group": "noise_fund"}
+{"text": "定期存款转存", "labels": [], "lang": "zh", "group": "noise_deposit"}
+{"text": "朋友AA聚会收款", "labels": [], "lang": "zh", "group": "noise_aa"}
+{"text": "Zelle Transfer to Friend", "labels": [], "lang": "en", "group": "noise_zelle"}
+{"text": "Venmo Cashout to Bank", "labels": [], "lang": "en", "group": "noise_venmo"}
+{"text": "Savings Account Interest", "labels": [], "lang": "en", "group": "noise_sav"}
+{"text": "明天上午十点开会", "labels": [], "lang": "zh", "group": "noise_chat4"}
+{"text": "麻烦确认一下地址", "labels": [], "lang": "zh", "group": "noise_chat5"}

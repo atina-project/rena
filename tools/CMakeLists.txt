@@ -1,0 +1,1 @@
+add_subdirectory(lexical_trainer/extractor)

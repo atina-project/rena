@@ -13,6 +13,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(RENA_BUILD_TESTS "Build test executables" ON)
+option(RENA_BUILD_TOOLS "Build offline training and utility tools" ON)
 
 add_subdirectory(third_party)
 
@@ -24,4 +25,8 @@ add_subdirectory(lang_detector_backend)
 
 if(RENA_BUILD_TESTS)
     add_subdirectory(test)
+endif()
+
+if(RENA_BUILD_TOOLS)
+    add_subdirectory(tools)
 endif()
