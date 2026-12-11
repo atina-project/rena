@@ -1,3 +1,5 @@
+add_subdirectory(ck)
+
 set(FASTTEXT_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/fastText/src"
     CACHE STRING "fastText include directory"
     FORCE

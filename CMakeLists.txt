@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16..3.31)
-project(rena LANGUAGES CXX)
+project(rena LANGUAGES C CXX)
 
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Debug")
