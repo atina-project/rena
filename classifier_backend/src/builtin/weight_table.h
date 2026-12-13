@@ -86,6 +86,7 @@ namespace rena::classifier_backend::builtin {
             bool contains_keyword(std::string_view keyword) const noexcept;
 
             std::optional<float> get_category_bias(core::category_id_t category_id) const noexcept;
+            bool has_custom_bias(core::category_id_t category_id) const noexcept;
             bool set_category_bias(core::category_id_t category_id, float bias) noexcept;
             bool reset_category_bias(core::category_id_t category_id) noexcept;
             void reset_all_category_biases() noexcept;
@@ -103,8 +104,11 @@ namespace rena::classifier_backend::builtin {
             bool empty() const noexcept;
 
             // Export the entire mutable weight table into a compact immutable CSR + AC automaton snapshot.
-            std::shared_ptr<const weight_table_snapshot>
+            std::unique_ptr<const weight_table_snapshot>
             compile_snapshot(lexical::automaton_type automaton = lexical::automaton_type::DOUBLE_ARRAY) const;
+
+            std::unique_ptr<weight_table> clone() const;
+            std::unique_ptr<weight_table> clone_biases_only() const;
 
         private:
             // clang-format off
@@ -117,11 +121,16 @@ namespace rena::classifier_backend::builtin {
                 lexical::word_boundary_hint boundary_hint = lexical::word_boundary_hint::AUTO;
             }; // struct keyword_meta
 
+            struct clone_tag {};
+            struct clone_biases_tag {};
+
             // clang-format on
 
             using keyword_map_t = core::common::hashmap<std::string, keyword_meta, lexical::keyword_id_t>;
 
         private:
+            weight_table(const weight_table& other, clone_tag);
+            weight_table(const weight_table& other, clone_biases_tag);
             static constexpr float ZERO_WEIGHT_EPS = 1e-6f;
             static constexpr offset_t MAX_POOL_CAPACITY = std::numeric_limits<offset_t>::max();
             static constexpr capacity_t MAX_WEIGHT_CAPACITY = std::numeric_limits<capacity_t>::max();

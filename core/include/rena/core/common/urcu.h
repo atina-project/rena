@@ -32,9 +32,11 @@ namespace rena::core::common::urcu {
 
     namespace detail {
 
-        class __attribute__((visibility("default"))) ck_epoch_domain {
+        class RENA_API ck_epoch_domain {
             public:
                 static ck_epoch_record_t* thread_record();
+                static void read_begin(ck_epoch_record_t* rec) noexcept;
+                static void read_end(ck_epoch_record_t* rec) noexcept;
                 static void synchronize() noexcept;
         };
 
@@ -51,7 +53,11 @@ namespace rena::core::common::urcu {
             class read_guard {
                 public:
                     ~read_guard() noexcept {
+#if defined(__OPTIMIZE__)
                         ck_epoch_end(this->_rec, nullptr);
+#else
+                        detail::ck_epoch_domain::read_end(this->_rec);
+#endif
                         return;
                     }
 
@@ -75,7 +81,11 @@ namespace rena::core::common::urcu {
 
                     read_guard(ck_epoch_record_t* rec, const std::atomic<T*>& atomic_ptr) noexcept
                         : _rec(rec) {
+#if defined(__OPTIMIZE__)
                         ck_epoch_begin(this->_rec, nullptr);
+#else
+                        detail::ck_epoch_domain::read_begin(this->_rec);
+#endif
                         this->_ptr = atomic_ptr.load(std::memory_order_acquire);
                         return;
                     }
@@ -108,6 +118,7 @@ namespace rena::core::common::urcu {
                     RENA_DISABLE_COPY_CONSTRUCTOR(retired_ptr);
 
                     void reset() noexcept {
+                        static_assert(sizeof(T) > 0, "rcu_ptr<T> requires a complete type at destruction");
                         if (this->_raw != nullptr)
                         {
                             detail::ck_epoch_domain::synchronize();
@@ -136,6 +147,7 @@ namespace rena::core::common::urcu {
                 : _ptr(init.release()) {}
 
             ~rcu_ptr() noexcept {
+                static_assert(sizeof(T) > 0, "rcu_ptr<T> requires a complete type at destruction");
                 T* old = this->_ptr.exchange(nullptr, std::memory_order_acq_rel);
                 if (old != nullptr)
                 {
@@ -188,7 +200,7 @@ namespace rena::core::common::urcu {
             }
 
         private:
-            alignas(64) std::atomic<T*> _ptr;
+            RENA_CACHELINE_ALIGNED std::atomic<T*> _ptr;
     }; // class rcu_ptr
 
 } // namespace rena::core::common::urcu

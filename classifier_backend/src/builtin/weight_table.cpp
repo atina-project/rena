@@ -24,6 +24,23 @@ weight_table::weight_table(std::size_t n_categories, float default_bias, std::si
     }
 }
 
+weight_table::weight_table(const weight_table& other, clone_tag)
+    : _n_categories(other._n_categories),
+      _default_bias(other._default_bias),
+      _category_bias(other._category_bias),
+      _has_custom_bias(other._has_custom_bias),
+      _keyword_map(other._keyword_map),
+      _weight_pool(other._weight_pool),
+      _live_weights(other._live_weights) {}
+
+weight_table::weight_table(const weight_table& other, clone_biases_tag)
+    : _n_categories(other._n_categories),
+      _default_bias(other._default_bias),
+      _category_bias(other._category_bias),
+      _has_custom_bias(other._has_custom_bias),
+      _keyword_map(16),
+      _live_weights(0) {}
+
 std::optional<float> weight_table::get_keyword_weight(std::string_view keyword,
                                                       core::category_id_t category_id) const noexcept {
     if (keyword.empty() || !this->_is_valid_category_id(category_id))
@@ -406,6 +423,10 @@ std::optional<float> weight_table::get_category_bias(core::category_id_t categor
     return this->_category_bias[category_id];
 }
 
+bool weight_table::has_custom_bias(core::category_id_t category_id) const noexcept {
+    return this->_is_valid_category_id(category_id) && this->_has_custom_bias[category_id] != 0;
+}
+
 bool weight_table::set_category_bias(core::category_id_t category_id, float bias) noexcept {
     if (!this->_is_valid_category_id(category_id) || !std::isfinite(bias))
     {
@@ -478,13 +499,13 @@ std::size_t weight_table::category_count() const noexcept { return this->_n_cate
 
 bool weight_table::empty() const noexcept { return this->_keyword_map.empty(); }
 
-std::shared_ptr<const weight_table_snapshot> weight_table::compile_snapshot(automaton_type automaton) const {
+std::unique_ptr<const weight_table_snapshot> weight_table::compile_snapshot(automaton_type automaton) const {
     if (this->_n_categories == 0)
     {
         return nullptr;
     } // no category in weight table
 
-    auto p_snapshot = std::make_shared<weight_table_snapshot>();
+    auto p_snapshot = std::make_unique<weight_table_snapshot>();
     p_snapshot->category_bias = this->_category_bias;
     // copy category bias
 
@@ -541,6 +562,14 @@ std::shared_ptr<const weight_table_snapshot> weight_table::compile_snapshot(auto
 
     return p_snapshot;
 } // weight_table::compile_snapshot
+
+std::unique_ptr<weight_table> weight_table::clone() const {
+    return std::unique_ptr<weight_table>(new weight_table(*this, clone_tag{}));
+}
+
+std::unique_ptr<weight_table> weight_table::clone_biases_only() const {
+    return std::unique_ptr<weight_table>(new weight_table(*this, clone_biases_tag{}));
+}
 
 std::size_t weight_table::_dead_weights() const noexcept { return this->_weight_pool.size() - this->_live_weights; }
 

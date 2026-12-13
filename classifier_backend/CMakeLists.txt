@@ -9,6 +9,7 @@ set(RENA_CLASSIFIER_BACKEND_SRC_LIST
     ${PROJECT_SOURCE_DIR}/src/builtin/weight_table.cpp
     ${PROJECT_SOURCE_DIR}/src/builtin/word_boundary.cpp
     ${PROJECT_SOURCE_DIR}/src/lexical/lexical_classifier.cpp
+    ${PROJECT_SOURCE_DIR}/src/lexical/lexical_classifier_update_transaction.cpp
     ${PROJECT_SOURCE_DIR}/src/semantic/embedding_gemma.cpp
     ${PROJECT_SOURCE_DIR}/src/semantic/llama_backend.cpp
     ${PROJECT_SOURCE_DIR}/src/semantic/multilingual_e5.cpp

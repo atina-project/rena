@@ -9,14 +9,21 @@
 #include <cassert>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <limits>
+#include <new>
+#include <type_traits>
 #include <utility>
 
 using namespace rena;
 using namespace rena::classifier_backend;
 using namespace rena::classifier_backend::lexical;
-using lock_guard = std::lock_guard<std::mutex>;
 using raw_hit = builtin::lexical_matching_utils::raw_hit;
+namespace urcu = core::common::urcu;
+
+static_assert(std::is_nothrow_copy_constructible_v<lexical_config> && std::is_nothrow_copy_assignable_v<lexical_config>,
+              "lexical_config must be nothrow copyable");
 
 constexpr std::size_t STACK_HIT_CAPACITY = 64;
 constexpr std::size_t STACK_CATEGORY_CAPACITY = 128;
@@ -67,19 +74,15 @@ lexical_classifier::classify(const core::classification_input& input,
         return {};
     } // only match normalized text
 
-    std::shared_ptr<const builtin::weight_table_snapshot> p_snapshot;
-    lexical_config cfg;
-    {
-        lock_guard lock(this->_snapshot_mutex);
-        p_snapshot = this->_p_snapshot;
-        cfg = this->_config;
-    } // get snapshot & cfg view, so that it won't be disturbed while classifying
-    // and we won't block anyone
-
-    if (!p_snapshot || !p_snapshot->p_automaton || p_snapshot->keywords.empty())
+    auto p_state = this->_p_state.load();
+    if (!p_state || !p_state->p_snapshot || !p_state->p_snapshot->p_automaton || p_state->p_snapshot->keywords.empty())
     {
         return {};
     }
+    const builtin::weight_table_snapshot* p_snapshot = p_state->p_snapshot.get();
+    const lexical_config cfg = p_state->config;
+    // get snapshot & cfg view, so that it won't be disturbed while classifying
+    // and we won't block anyone
 
     builtin::ac_match_context mctx;
     mctx.text = text;
@@ -301,10 +304,7 @@ core::common::span<core::lang> lexical_classifier::get_supported_langs() const n
 
 bool lexical_classifier::is_semantic_classifier() const noexcept { return false; }
 
-lexical_config lexical_classifier::get_config() const noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    return this->_config;
-}
+lexical_config lexical_classifier::get_config() const noexcept { return this->_p_state.load()->config; }
 
 bool lexical_classifier::set_config(const lexical_config& config) noexcept {
     if (!lexical_classifier::_validate_config(config))
@@ -312,109 +312,124 @@ bool lexical_classifier::set_config(const lexical_config& config) noexcept {
         return false;
     }
 
+    urcu::rcu_ptr<const runtime_state>::retired_ptr old_state;
     {
-        lock_guard table_lock(this->_table_mutex);
+        write_lock_guard lock(*this);
+
+        std::shared_ptr<const builtin::weight_table_snapshot> current_snapshot;
+        lexical_config prev_cfg;
+        {
+            auto cur = this->_p_state.load();
+            current_snapshot = cur->p_snapshot;
+            prev_cfg = cur->config;
+        }
+        std::unique_ptr<const runtime_state> p_next(new (std::nothrow)
+                                                        runtime_state{ std::move(current_snapshot), config });
+        if (!p_next)
+        {
+            return false;
+        }
+
         this->_p_weight_table->set_default_bias(config.default_bias);
-        lock_guard snapshot_lock(this->_snapshot_mutex);
-        this->_config = config;
+        if (config.automaton != prev_cfg.automaton || config.default_bias != prev_cfg.default_bias)
+        {
+            this->_snapshot_dirty = true;
+        }
+        old_state = this->_p_state.swap_deferred(std::move(p_next));
     }
     return true;
 }
 
-overlap_mode lexical_classifier::get_overlap_mode() const noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    return this->_config.overlap;
-}
+overlap_mode lexical_classifier::get_overlap_mode() const noexcept { return this->_p_state.load()->config.overlap; }
 
 void lexical_classifier::set_overlap_mode(overlap_mode mode) noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    this->_config.overlap = mode;
+    this->_update_config_field([mode](lexical_config& c) { c.overlap = mode; });
     return;
 }
 
-tf_mode lexical_classifier::get_tf_mode() const noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    return this->_config.tf;
-}
+tf_mode lexical_classifier::get_tf_mode() const noexcept { return this->_p_state.load()->config.tf; }
 
 void lexical_classifier::set_tf_mode(tf_mode mode) noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    this->_config.tf = mode;
+    this->_update_config_field([mode](lexical_config& c) { c.tf = mode; });
     return;
 }
 
-boundary_mode lexical_classifier::get_boundary_mode() const noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    return this->_config.boundary;
-}
+boundary_mode lexical_classifier::get_boundary_mode() const noexcept { return this->_p_state.load()->config.boundary; }
 
 void lexical_classifier::set_boundary_mode(boundary_mode mode) noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    this->_config.boundary = mode;
+    this->_update_config_field([mode](lexical_config& c) { c.boundary = mode; });
     return;
 }
 
-scoring_mode lexical_classifier::get_scoring_mode() const noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    return this->_config.scoring;
-}
+scoring_mode lexical_classifier::get_scoring_mode() const noexcept { return this->_p_state.load()->config.scoring; }
 
 void lexical_classifier::set_scoring_mode(scoring_mode mode) noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    this->_config.scoring = mode;
+    this->_update_config_field([mode](lexical_config& c) { c.scoring = mode; });
     return;
 }
 
 automaton_type lexical_classifier::get_automaton_type() const noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    return this->_config.automaton;
+    return this->_p_state.load()->config.automaton;
 }
 
 void lexical_classifier::set_automaton_type(automaton_type type) noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    this->_config.automaton = type;
+    this->_update_config_field([type](lexical_config& c) { c.automaton = type; });
     return;
 }
 
-float lexical_classifier::get_default_bias() const noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    // it is possible to call default bias getter & setter in two threads,
-    // getting default bias from cfg while setting it in weight table
-    // but why even do that? so we don't care
-    return this->_config.default_bias;
-}
+float lexical_classifier::get_default_bias() const noexcept { return this->_p_state.load()->config.default_bias; }
 
 bool lexical_classifier::set_default_bias(float bias) noexcept {
     if (!std::isfinite(bias))
     {
         return false;
     } // illegal bias
-    lock_guard table_lock(this->_table_mutex);
-    this->_p_weight_table->set_default_bias(bias);
-    // no need to check again
-    lock_guard snapshot_lock(this->_snapshot_mutex);
-    this->_config.default_bias = bias;
+
+    urcu::rcu_ptr<const runtime_state>::retired_ptr old_state;
+    {
+        write_lock_guard lock(*this);
+
+        std::shared_ptr<const builtin::weight_table_snapshot> current_snapshot;
+        lexical_config new_cfg;
+        {
+            auto current_state = this->_p_state.load();
+            current_snapshot = current_state->p_snapshot;
+            new_cfg = current_state->config;
+        }
+        const float prev_bias = new_cfg.default_bias;
+        new_cfg.default_bias = bias;
+        if (!lexical_classifier::_validate_config(new_cfg))
+        {
+            return false;
+        }
+        std::unique_ptr<const runtime_state> p_new_state(new (std::nothrow)
+                                                             runtime_state{ std::move(current_snapshot), new_cfg });
+        if (!p_new_state)
+        {
+            return false;
+        }
+        this->_p_weight_table->set_default_bias(bias);
+        if (bias != prev_bias)
+        {
+            this->_snapshot_dirty = true;
+        }
+        old_state = this->_p_state.swap_deferred(std::move(p_new_state));
+    }
     return true;
 }
 
-float lexical_classifier::get_bm25_k1() const noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    return this->_config.bm25_k1;
-}
+float lexical_classifier::get_bm25_k1() const noexcept { return this->_p_state.load()->config.bm25_k1; }
 
 bool lexical_classifier::set_bm25_k1(float bm25_k1) noexcept {
     if (!std::isfinite(bm25_k1) || bm25_k1 <= 0.0f)
     {
         return false;
     } // illegal
-    lock_guard lock(this->_snapshot_mutex);
-    this->_config.bm25_k1 = bm25_k1;
-    return true;
+    return this->_update_config_field([bm25_k1](lexical_config& c) { c.bm25_k1 = bm25_k1; });
 }
 
 float lexical_classifier::get_softmax_temperature() const noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    return this->_config.softmax_temperature;
+    return this->_p_state.load()->config.softmax_temperature;
 }
 
 bool lexical_classifier::set_softmax_temperature(float temperature) noexcept {
@@ -422,14 +437,12 @@ bool lexical_classifier::set_softmax_temperature(float temperature) noexcept {
     {
         return false;
     } // illegal temperature
-    lock_guard lock(this->_snapshot_mutex);
-    this->_config.softmax_temperature = temperature;
-    return true;
+    return this->_update_config_field([temperature](lexical_config& c) { c.softmax_temperature = temperature; });
 }
 
 std::optional<float> lexical_classifier::get_keyword_weight(std::string_view keyword,
                                                             core::category_id_t category_id) const noexcept {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
     return this->_p_weight_table->get_keyword_weight(keyword, category_id);
 }
 
@@ -444,7 +457,8 @@ std::optional<float> lexical_classifier::get_keyword_weight(std::string_view key
 }
 
 std::vector<category_weight> lexical_classifier::get_keyword_weights(std::string_view keyword) const {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
+
     auto keyword_weights_span = this->_p_weight_table->get_keyword_weights(keyword);
     std::vector<category_weight> keyword_weights_list;
     keyword_weights_list.reserve(keyword_weights_span.size());
@@ -456,8 +470,13 @@ std::vector<category_weight> lexical_classifier::get_keyword_weights(std::string
 }
 
 bool lexical_classifier::set_keyword_weight(std::string_view keyword, core::category_id_t category_id, float weight) {
-    lock_guard lock(this->_table_mutex);
-    return this->_p_weight_table->set_keyword_weight(keyword, category_id, weight);
+    write_lock_guard lock(*this);
+    const bool ok = this->_p_weight_table->set_keyword_weight(keyword, category_id, weight);
+    if (ok)
+    {
+        this->_snapshot_dirty = true;
+    }
+    return ok;
 }
 
 bool lexical_classifier::set_keyword_weight(std::string_view keyword, std::string_view category_name, float weight) {
@@ -471,15 +490,25 @@ bool lexical_classifier::set_keyword_weight(std::string_view keyword, std::strin
 
 bool lexical_classifier::set_keyword_weights(std::string_view keyword, core::common::span<category_weight> weights,
                                              bool allow_overwrite) {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
     // category ids checked by weight table
-    return this->_p_weight_table->set_keyword_weights(keyword, weights, allow_overwrite);
+    const bool ok = this->_p_weight_table->set_keyword_weights(keyword, weights, allow_overwrite);
+    if (ok)
+    {
+        this->_snapshot_dirty = true;
+    }
+    return ok;
 }
 
 bool lexical_classifier::update_keyword_weight(std::string_view keyword, core::category_id_t category_id,
                                                float delta_weight) {
-    lock_guard lock(this->_table_mutex);
-    return this->_p_weight_table->update_keyword_weight(keyword, category_id, delta_weight);
+    write_lock_guard lock(*this);
+    const bool ok = this->_p_weight_table->update_keyword_weight(keyword, category_id, delta_weight);
+    if (ok)
+    {
+        this->_snapshot_dirty = true;
+    }
+    return ok;
 }
 
 bool lexical_classifier::update_keyword_weight(std::string_view keyword, std::string_view category_name,
@@ -493,8 +522,13 @@ bool lexical_classifier::update_keyword_weight(std::string_view keyword, std::st
 }
 
 bool lexical_classifier::remove_keyword_weight(std::string_view keyword, core::category_id_t category_id) {
-    lock_guard lock(this->_table_mutex);
-    return this->_p_weight_table->remove_keyword_weight(keyword, category_id);
+    write_lock_guard lock(*this);
+    const bool ok = this->_p_weight_table->remove_keyword_weight(keyword, category_id);
+    if (ok)
+    {
+        this->_snapshot_dirty = true;
+    }
+    return ok;
 }
 
 bool lexical_classifier::remove_keyword_weight(std::string_view keyword, std::string_view category_name) {
@@ -508,27 +542,37 @@ bool lexical_classifier::remove_keyword_weight(std::string_view keyword, std::st
 
 std::optional<word_boundary_hint>
 lexical_classifier::get_keyword_boundary_hint(std::string_view keyword) const noexcept {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
     return this->_p_weight_table->get_keyword_boundary_hint(keyword);
 }
 
 bool lexical_classifier::set_keyword_boundary_hint(std::string_view keyword, word_boundary_hint hint) noexcept {
-    lock_guard lock(this->_table_mutex);
-    return this->_p_weight_table->set_keyword_boundary_hint(keyword, hint);
+    write_lock_guard lock(*this);
+    const bool ok = this->_p_weight_table->set_keyword_boundary_hint(keyword, hint);
+    if (ok)
+    {
+        this->_snapshot_dirty = true;
+    }
+    return ok;
 }
 
 bool lexical_classifier::remove_keyword(std::string_view keyword) {
-    lock_guard lock(this->_table_mutex);
-    return this->_p_weight_table->remove_keyword(keyword);
+    write_lock_guard lock(*this);
+    const bool ok = this->_p_weight_table->remove_keyword(keyword);
+    if (ok)
+    {
+        this->_snapshot_dirty = true;
+    }
+    return ok;
 }
 
 bool lexical_classifier::contains_keyword(std::string_view keyword) const noexcept {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
     return this->_p_weight_table->contains_keyword(keyword);
 }
 
 std::optional<float> lexical_classifier::get_category_bias(core::category_id_t category_id) const noexcept {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
     return this->_p_weight_table->get_category_bias(category_id);
 }
 
@@ -542,9 +586,14 @@ std::optional<float> lexical_classifier::get_category_bias(std::string_view cate
 }
 
 bool lexical_classifier::set_category_bias(core::category_id_t category_id, float bias) noexcept {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
     // bias checked by weight table
-    return this->_p_weight_table->set_category_bias(category_id, bias);
+    const bool ok = this->_p_weight_table->set_category_bias(category_id, bias);
+    if (ok)
+    {
+        this->_snapshot_dirty = true;
+    }
+    return ok;
 }
 
 bool lexical_classifier::set_category_bias(std::string_view category_name, float bias) noexcept {
@@ -557,8 +606,13 @@ bool lexical_classifier::set_category_bias(std::string_view category_name, float
 }
 
 bool lexical_classifier::reset_category_bias(core::category_id_t category_id) noexcept {
-    lock_guard lock(this->_table_mutex);
-    return this->_p_weight_table->reset_category_bias(category_id);
+    write_lock_guard lock(*this);
+    const bool ok = this->_p_weight_table->reset_category_bias(category_id);
+    if (ok)
+    {
+        this->_snapshot_dirty = true;
+    }
+    return ok;
 }
 
 bool lexical_classifier::reset_category_bias(std::string_view category_name) noexcept {
@@ -571,67 +625,81 @@ bool lexical_classifier::reset_category_bias(std::string_view category_name) noe
 }
 
 void lexical_classifier::reset_all_category_biases() noexcept {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
     this->_p_weight_table->reset_all_category_biases();
+    this->_snapshot_dirty = true;
     return;
 }
 
 void lexical_classifier::reserve_weight_table(std::size_t n_keywords, std::size_t n_weights) {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
     this->_p_weight_table->reserve(n_keywords, n_weights);
     return;
 }
 
 void lexical_classifier::clear_weights() {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
     this->_p_weight_table->clear();
+    this->_snapshot_dirty = true;
     return;
 }
 
 std::size_t lexical_classifier::keyword_count() const noexcept {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
     return this->_p_weight_table->keyword_count();
 }
 
 std::size_t lexical_classifier::weight_count() const noexcept {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
     return this->_p_weight_table->weight_count();
 }
 
 std::size_t lexical_classifier::category_count() const noexcept { return this->_p_category_registry->size(); }
 
+lexical_classifier::category_registry_shared_ptr lexical_classifier::get_category_registry() const noexcept {
+    return this->_p_category_registry;
+}
+
 bool lexical_classifier::empty() const noexcept {
-    lock_guard lock(this->_table_mutex);
+    write_lock_guard lock(*this);
     return this->_p_weight_table->empty();
 }
 
+lexical_classifier::update_transaction lexical_classifier::begin_transaction() { return update_transaction(*this); }
+
 bool lexical_classifier::apply_weights() {
-    std::shared_ptr<const builtin::weight_table_snapshot> old_snapshot;
-    std::shared_ptr<const builtin::weight_table_snapshot> new_snapshot;
+    urcu::rcu_ptr<const runtime_state>::retired_ptr old_state;
     {
-        lock_guard table_lock(this->_table_mutex);
+        write_lock_guard lock(*this);
 
-        this->_snapshot_mutex.lock();
-        automaton_type auto_type = this->_config.automaton;
-        this->_snapshot_mutex.unlock();
-
-        new_snapshot = this->_p_weight_table->compile_snapshot(auto_type);
-        if (!new_snapshot)
+        lexical_config current_cfg;
+        {
+            auto current_state = this->_p_state.load();
+            current_cfg = current_state->config;
+        }
+        auto p_new_snapshot = this->_p_weight_table->compile_snapshot(current_cfg.automaton);
+        if (!p_new_snapshot)
         {
             return false;
         }
-
-        lock_guard snapshot_lock(this->_snapshot_mutex);
-        old_snapshot = std::move(this->_p_snapshot);
-        this->_p_snapshot = std::move(new_snapshot);
+        std::shared_ptr<const builtin::weight_table_snapshot> next_snapshot(std::move(p_new_snapshot));
+        std::unique_ptr<const runtime_state> p_new_state(new (std::nothrow)
+                                                             runtime_state{ std::move(next_snapshot), current_cfg });
+        if (!p_new_state)
+        {
+            return false;
+        }
+        this->_snapshot_dirty = false;
+        old_state = this->_p_state.swap_deferred(std::move(p_new_state));
     }
+    // Grace-period wait and old state destruction execute outside _write_mutex.
     return true;
 }
 
 bool lexical_classifier::is_ready() const noexcept {
-    lock_guard lock(this->_snapshot_mutex);
-    return this->_p_snapshot != nullptr && this->_p_snapshot->p_automaton != nullptr &&
-           !this->_p_snapshot->keywords.empty();
+    auto p_state = this->_p_state.load();
+    return p_state && p_state->p_snapshot && p_state->p_snapshot->p_automaton != nullptr &&
+           !p_state->p_snapshot->keywords.empty();
 }
 
 void lexical_classifier::_on_ac_pattern_hit(const keyword_id_t& keyword_id, std::size_t begin_pos, std::size_t end_pos,
@@ -650,7 +718,6 @@ void lexical_classifier::_on_ac_pattern_hit(const keyword_id_t& keyword_id, std:
             ctx->stack_hits[ctx->n_stack_hits++] = { keyword_id, begin_pos, end_pos };
             return;
         } // use stack hits first
-        // but is it necessary??
         ctx->heap_hits.reserve(STACK_HIT_CAPACITY * 2);
         ctx->heap_hits.assign(ctx->stack_hits, ctx->stack_hits + ctx->n_stack_hits);
         // out of stack hits capacity, move into heap hits
@@ -673,7 +740,69 @@ bool lexical_classifier::_init(const lexical_classifier::category_registry_share
     }
 
     this->_p_category_registry = p_category_registry;
-    this->_config = config;
+    this->_p_state.store(std::make_unique<const runtime_state>(runtime_state{ nullptr, config }));
     this->_p_weight_table = std::make_unique<builtin::weight_table>(p_category_registry->size(), config.default_bias);
     return true;
+}
+
+template<typename Fn>
+bool lexical_classifier::_update_config_field(Fn&& mutator) noexcept {
+    urcu::rcu_ptr<const runtime_state>::retired_ptr old_state;
+    {
+        write_lock_guard lock(*this);
+
+        std::shared_ptr<const builtin::weight_table_snapshot> current_snapshot;
+        lexical_config new_cfg;
+        {
+            auto current_state = this->_p_state.load();
+            current_snapshot = current_state->p_snapshot;
+            new_cfg = current_state->config;
+        }
+        const automaton_type prev_automaton = new_cfg.automaton;
+        mutator(new_cfg);
+        if (!lexical_classifier::_validate_config(new_cfg))
+        {
+            return false;
+        }
+        std::unique_ptr<const runtime_state> p_new_state(new (std::nothrow)
+                                                             runtime_state{ std::move(current_snapshot), new_cfg });
+        if (!p_new_state)
+        {
+            return false;
+        }
+        if (new_cfg.automaton != prev_automaton)
+        {
+            this->_snapshot_dirty = true;
+        }
+        old_state = this->_p_state.swap_deferred(std::move(p_new_state));
+    }
+    return true;
+}
+
+void lexical_classifier::_assert_not_write_owner() const noexcept {
+    if (this->_write_owner_tid.load(std::memory_order_acquire) == std::this_thread::get_id())
+    {
+        std::fprintf(stderr, "FATAL: deadlock - cannot re-enter lexical_classifier write lock on the same thread\n");
+        std::abort();
+    }
+    return;
+}
+
+void lexical_classifier::_assert_is_write_owner() const noexcept {
+    if (this->_write_owner_tid.load(std::memory_order_acquire) != std::this_thread::get_id())
+    {
+        std::fprintf(stderr, "FATAL: lexical_classifier write lock unlocked from a non-owning thread\n");
+        std::abort();
+    }
+    return;
+}
+
+void lexical_classifier::_set_write_owner() const noexcept {
+    this->_write_owner_tid.store(std::this_thread::get_id(), std::memory_order_release);
+    return;
+}
+
+void lexical_classifier::_clear_write_owner() const noexcept {
+    this->_write_owner_tid.store(std::thread::id{}, std::memory_order_release);
+    return;
 }

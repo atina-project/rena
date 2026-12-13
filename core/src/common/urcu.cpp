@@ -92,6 +92,16 @@ ck_epoch_record_t* detail::ck_epoch_domain::thread_record() {
     return guard.rec;
 }
 
+void detail::ck_epoch_domain::read_begin(ck_epoch_record_t* rec) noexcept {
+    ck_epoch_begin(rec, nullptr);
+    return;
+}
+
+void detail::ck_epoch_domain::read_end(ck_epoch_record_t* rec) noexcept {
+    ck_epoch_end(rec, nullptr);
+    return;
+}
+
 void detail::ck_epoch_domain::synchronize() noexcept {
     if (g_tls_record != nullptr && ck_pr_load_uint(&g_tls_record->active) > 0)
     {
