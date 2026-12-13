@@ -28,46 +28,44 @@
 #define CK_MD_H
 
 #ifndef CK_MD_CACHELINE
-#define CK_MD_CACHELINE (64)
+#define CK_MD_CACHELINE (@CK_DCACHE_LINE@)
 #endif
 
 #ifndef CK_MD_PAGESIZE
-#define CK_MD_PAGESIZE (4096)
+#define CK_MD_PAGESIZE (@CK_PAGESIZE@)
 #endif
 
-#ifndef CK_MD_RTM_DISABLE
-#define CK_MD_RTM_DISABLE
-#endif /* CK_MD_RTM_DISABLE */
+#ifndef @CK_RTM_ENABLE@
+#define @CK_RTM_ENABLE@
+#endif /* @CK_RTM_ENABLE@ */
 
-#ifndef CK_MD_LSE_DISABLE
-#define CK_MD_LSE_DISABLE
-#endif /* CK_MD_LSE_DISABLE */
+#ifndef @CK_LSE_ENABLE@
+#define @CK_LSE_ENABLE@
+#endif /* @CK_LSE_ENABLE@ */
 
-#ifndef CK_MD_POINTER_PACK_DISABLE
-#define CK_MD_POINTER_PACK_DISABLE
-#endif /* CK_MD_POINTER_PACK_DISABLE */
+#ifndef @CK_POINTER_PACK_ENABLE@
+#define @CK_POINTER_PACK_ENABLE@
+#endif /* @CK_POINTER_PACK_ENABLE@ */
 
-#ifndef CK_MD_SSE_ENABLE
-#define CK_MD_SSE_ENABLE
-#endif /* CK_MD_SSE_ENABLE */
+#ifndef @CK_SSE_DISABLE@
+#define @CK_SSE_DISABLE@
+#endif /* @CK_SSE_DISABLE@ */
 
-#ifndef CK_MD_PPC32_LWSYNC_DISABLE
-#define CK_MD_PPC32_LWSYNC_DISABLE
-#endif /* CK_MD_PPC32_LWSYNC_DISABLE */
+#ifndef @CK_PPC32_LWSYNC_ENABLE@
+#define @CK_PPC32_LWSYNC_ENABLE@
+#endif /* @CK_PPC32_LWSYNC_ENABLE@ */
 
-#ifndef CK_MD_VMA_BITS
-#define CK_MD_VMA_BITS 48ULL
-#endif /* CK_MD_VMA_BITS */
+@CK_VMA_BITS_BLOCK@
 
-#ifndef CK_MD_TSO
-#define CK_MD_TSO
-#endif /* CK_MD_TSO */
+#ifndef @CK_MM@
+#define @CK_MM@
+#endif /* @CK_MM@ */
 
-#ifndef CK_PR_ENABLE_DOUBLE
-#define CK_PR_ENABLE_DOUBLE
-#endif /* CK_PR_ENABLE_DOUBLE */
-
-#define CK_VERSION "0.7.2"
-#define CK_GIT_SHA "3cd0342"
+#ifndef @CK_DISABLE_DOUBLE@
+#define @CK_DISABLE_DOUBLE@
+#endif /* @CK_DISABLE_DOUBLE@ */
+@CK_UMP_BLOCK@
+#define CK_VERSION "@CK_VERSION@"
+#define CK_GIT_SHA "@CK_GIT_SHA@"
 
 #endif /* CK_MD_H */

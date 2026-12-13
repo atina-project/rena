@@ -154,7 +154,8 @@ CK_CC_INLINE static bool ck_stack_trypop_upmc(struct ck_stack* target, struct ck
 CK_CC_INLINE static struct ck_stack_entry* ck_stack_batch_pop_upmc(struct ck_stack* target) {
     struct ck_stack_entry* entry;
 
-    entry = ck_pr_fas_ptr(&target->head, NULL);
+    // entry = ck_pr_fas_ptr(&target->head, NULL);
+    entry = (struct ck_stack_entry*)ck_pr_fas_ptr(&target->head, NULL);
     ck_pr_fence_load();
     return entry;
 }
@@ -267,7 +268,8 @@ CK_CC_INLINE static struct ck_stack_entry* ck_stack_batch_pop_mpmc_wf(struct ck_
     ck_pr_add_ptr(&target->generation, 1);
     ck_pr_fence_atomic();
 
-    entry = ck_pr_fas_ptr(&target->head, NULL);
+    // entry = ck_pr_fas_ptr(&target->head, NULL);
+    entry = (struct ck_stack_entry*)ck_pr_fas_ptr(&target->head, NULL);
     ck_pr_fence_load();
     return entry;
 }
@@ -339,7 +341,8 @@ CK_CC_INLINE static void ck_stack_push_mpnc(struct ck_stack* target, struct ck_s
 
     entry->next = NULL;
     ck_pr_fence_store_atomic();
-    stack = ck_pr_fas_ptr(&target->head, entry);
+    // stack = ck_pr_fas_ptr(&target->head, entry);
+    stack = (struct ck_stack_entry*)ck_pr_fas_ptr(&target->head, entry);
     ck_pr_store_ptr(&entry->next, stack);
     ck_pr_fence_store();
 
