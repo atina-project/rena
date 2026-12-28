@@ -6,6 +6,7 @@ include(CheckCSourceCompiles)
 
 # User-overridable options mirroring upstream Concurrency Kit configure flags
 option(CK_ENABLE_RTM "Enable Intel RTM transactional memory (x86_64 only)" OFF)
+option(CK_ENABLE_LSE "Enable ARMv8.1 LSE atomic instructions (aarch64 only)" OFF)
 option(CK_ENABLE_POINTER_PACK "Enable CK pointer packing (64-bit only)" OFF)
 option(CK_DISABLE_SSE "Disable SSE fence instructions (x86)" OFF)
 option(CK_DISABLE_DOUBLE "Disable double atomic primitives" OFF)
@@ -36,6 +37,20 @@ check_c_source_compiles("
 int main(void) { return 0; }
 " CK_ARCH_IS_X86)
 
+check_c_source_compiles("
+#if !defined(__aarch64__)
+#error not aarch64
+#endif
+int main(void) { return 0; }
+" CK_ARCH_IS_AARCH64)
+
+check_c_source_compiles("
+#if !defined(__arm__)
+#error not arm
+#endif
+int main(void) { return 0; }
+" CK_ARCH_IS_ARM)
+
 if(CK_ARCH_IS_X86_64)
     set(CK_PROFILE "x86_64")
     set(CK_MM "CK_MD_TSO")
@@ -48,10 +63,22 @@ elseif(CK_ARCH_IS_X86)
 #endif
 int main(void) { return 0; }
 " CK_HAS_SSE2)
+elseif(CK_ARCH_IS_AARCH64)
+    set(CK_PROFILE "aarch64")
+    set(CK_MM "CK_MD_RMO")
+    check_c_source_compiles("
+#if !defined(__ARM_FEATURE_ATOMICS)
+#error no lse
+#endif
+int main(void) { return 0; }
+" CK_HAS_LSE)
+elseif(CK_ARCH_IS_ARM)
+    set(CK_PROFILE "arm")
+    set(CK_MM "CK_MD_RMO")
 else()
     message(FATAL_ERROR
         "ck-epoch: unsupported target architecture '${CMAKE_SYSTEM_PROCESSOR}' "
-        "(only x86_64 and x86 headers are vendored in third_party/ck/include/gcc)")
+        "(only x86_64, x86, aarch64, and arm headers are vendored in third_party/ck/include/gcc)")
 endif()
 
 # Memory model override
@@ -66,22 +93,36 @@ endif()
 
 # L1 data cache line size detection
 set(CK_DCACHE_LINE "${CK_CACHELINE_SIZE}")
-if(CK_DCACHE_LINE STREQUAL "" AND NOT CMAKE_CROSSCOMPILING AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    if(EXISTS "/sys/devices/system/cpu/cpu0/cache/index0/coherency_line_size")
-        file(READ "/sys/devices/system/cpu/cpu0/cache/index0/coherency_line_size" _ck_sys_line)
-        string(STRIP "${_ck_sys_line}" CK_DCACHE_LINE)
-    else()
+if(CK_DCACHE_LINE STREQUAL "" AND NOT CMAKE_CROSSCOMPILING)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        if(EXISTS "/sys/devices/system/cpu/cpu0/cache/index0/coherency_line_size")
+            file(READ "/sys/devices/system/cpu/cpu0/cache/index0/coherency_line_size" _ck_sys_line)
+            string(STRIP "${_ck_sys_line}" CK_DCACHE_LINE)
+        else()
+            execute_process(
+                COMMAND getconf LEVEL1_DCACHE_LINESIZE
+                OUTPUT_VARIABLE _ck_getconf_line
+                OUTPUT_STRIP_TRAILING_WHITESPACE
+                ERROR_QUIET
+            )
+            set(CK_DCACHE_LINE "${_ck_getconf_line}")
+        endif()
+    elseif(APPLE)
         execute_process(
-            COMMAND getconf LEVEL1_DCACHE_LINESIZE
-            OUTPUT_VARIABLE _ck_getconf_line
+            COMMAND sysctl -n hw.cachelinesize
+            OUTPUT_VARIABLE _ck_sysctl_line
             OUTPUT_STRIP_TRAILING_WHITESPACE
             ERROR_QUIET
         )
-        set(CK_DCACHE_LINE "${_ck_getconf_line}")
+        set(CK_DCACHE_LINE "${_ck_sysctl_line}")
     endif()
 endif()
 if(NOT CK_DCACHE_LINE MATCHES "^[0-9]+$" OR CK_DCACHE_LINE LESS 32)
-    set(CK_DCACHE_LINE "64")
+    if(APPLE AND CK_ARCH_IS_AARCH64)
+        set(CK_DCACHE_LINE "128")
+    else()
+        set(CK_DCACHE_LINE "64")
+    endif()
 endif()
 
 # Page size detection
@@ -113,6 +154,9 @@ if(CK_ARCH_IS_X86_64)
     endif()
     set(CK_VMA_BITS_DESC "${_ck_vma}ULL")
     set(CK_VMA_BITS_BLOCK "#ifndef CK_MD_VMA_BITS\n#define CK_MD_VMA_BITS ${_ck_vma}ULL\n#endif /* CK_MD_VMA_BITS */")
+elseif(CK_ARCH_IS_AARCH64 AND CK_VMA_BITS MATCHES "^[0-9]+$" AND NOT CK_VMA_BITS LESS 32 AND NOT CK_VMA_BITS GREATER 64)
+    set(CK_VMA_BITS_DESC "${CK_VMA_BITS}ULL")
+    set(CK_VMA_BITS_BLOCK "#ifndef CK_MD_VMA_BITS\n#define CK_MD_VMA_BITS ${CK_VMA_BITS}ULL\n#endif /* CK_MD_VMA_BITS */")
 else()
     set(CK_VMA_BITS_DESC "unknown")
     set(CK_VMA_BITS_BLOCK "#ifndef CK_MD_VMA_BITS_UNKNOWN\n#define CK_MD_VMA_BITS_UNKNOWN\n#endif /* CK_MD_VMA_BITS_UNKNOWN */")
@@ -125,18 +169,20 @@ else()
     set(CK_RTM_ENABLE "CK_MD_RTM_DISABLE")
 endif()
 
-set(CK_LSE_ENABLE "CK_MD_LSE_DISABLE")
+if(CK_ARCH_IS_AARCH64 AND (CK_ENABLE_LSE OR CK_HAS_LSE))
+    set(CK_LSE_ENABLE "CK_MD_LSE_ENABLE")
+else()
+    set(CK_LSE_ENABLE "CK_MD_LSE_DISABLE")
+endif()
 set(CK_PPC32_LWSYNC_ENABLE "CK_MD_PPC32_LWSYNC_DISABLE")
 
-if(CK_ENABLE_POINTER_PACK AND CK_ARCH_IS_X86_64)
+if(CK_ENABLE_POINTER_PACK AND (CK_ARCH_IS_X86_64 OR (CK_ARCH_IS_AARCH64 AND NOT CK_VMA_BITS_DESC STREQUAL "unknown")))
     set(CK_POINTER_PACK_ENABLE "CK_MD_POINTER_PACK_ENABLE")
 else()
     set(CK_POINTER_PACK_ENABLE "CK_MD_POINTER_PACK_DISABLE")
 endif()
 
-if(CK_DISABLE_SSE)
-    set(CK_SSE_DISABLE "CK_MD_SSE_DISABLE")
-elseif(CK_ARCH_IS_X86 AND NOT CK_HAS_SSE2)
+if(CK_DISABLE_SSE OR NOT (CK_ARCH_IS_X86_64 OR (CK_ARCH_IS_X86 AND CK_HAS_SSE2)))
     set(CK_SSE_DISABLE "CK_MD_SSE_DISABLE")
 else()
     set(CK_SSE_DISABLE "CK_MD_SSE_ENABLE")
@@ -164,7 +210,7 @@ configure_file(
     @ONLY
 )
 
-message(STATUS "ck-epoch: arch=${CK_PROFILE}, mm=${CK_MM}, cacheline=${CK_DCACHE_LINE}, pagesize=${CK_PAGESIZE}, vma=${CK_VMA_BITS_DESC}, sse=${CK_SSE_DISABLE}")
+message(STATUS "ck-epoch: arch=${CK_PROFILE}, mm=${CK_MM}, cacheline=${CK_DCACHE_LINE}, pagesize=${CK_PAGESIZE}, vma=${CK_VMA_BITS_DESC}, sse=${CK_SSE_DISABLE}, lse=${CK_LSE_ENABLE}")
 
 set(CK_EPOCH_INCLUDE_DIR
     "${CK_EPOCH_GENERATED_INCLUDE_DIR};${PROJECT_SOURCE_DIR}/include"
@@ -191,5 +237,11 @@ if(CK_ENABLE_RTM AND CK_ARCH_IS_X86_64)
     target_compile_options(${PROJECT_NAME}
         PUBLIC
             -mrtm
+    )
+endif()
+if(CK_ARCH_IS_AARCH64 AND CK_ENABLE_LSE AND NOT CK_HAS_LSE)
+    target_compile_options(${PROJECT_NAME}
+        PUBLIC
+            -march=armv8.1-a
     )
 endif()

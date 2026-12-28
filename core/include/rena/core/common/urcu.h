@@ -7,8 +7,8 @@
 #ifndef RENA_CORE_COMMON_URCU_H
 #define RENA_CORE_COMMON_URCU_H
 
-#if !defined(__linux__) || !(defined(__x86_64__) || defined(__i386__))
-#error "urcu.h requires Linux x86/x86_64."
+#if !defined(__linux__) || !(defined(__x86_64__) || defined(__i386__) || defined(__aarch64__) || defined(__arm__))
+#error "urcu.h requires Linux x86/x86_64/arm/aarch64."
 #endif
 
 #if defined(__GNUC__) || defined(__clang__)
