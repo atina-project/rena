@@ -5,6 +5,7 @@
 #include "llama.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <thread>
@@ -35,16 +36,36 @@ embedding_gemma::classify(const core::classification_input& input,
 
     std::vector<double> raw_scores;
     raw_scores.reserve(this->_n_categories);
-    for (core::category_id_t i = 0; i < this->_n_categories; i++)
+    constexpr double cosine_tolerance = 1e-5;
+    for (std::size_t i = 0; i < this->_n_categories; ++i)
     {
-        raw_scores.emplace_back(builtin::embedding_utils::dot_product(
+        auto this_raw_score = builtin::embedding_utils::dot_product(
             query_emb,
-            core::common::span(this->_category_embds,
-                               static_cast<std::size_t>(i) * static_cast<std::size_t>(this->_n_embd), this->_n_embd)));
+            core::common::span(this->_category_embds, i * static_cast<std::size_t>(this->_n_embd), this->_n_embd));
+        if (!this_raw_score.has_value())
+        {
+            return {};
+        } // get dot product failed
+        if (*this_raw_score < -1.0 - cosine_tolerance || *this_raw_score > 1.0 + cosine_tolerance)
+        {
+            return {};
+        } // abnormal cosine similarity
+        raw_scores.emplace_back(std::clamp(*this_raw_score, -1.0, 1.0));
     }
 
     const double tau = (this->_temperature > 0) ? this->_temperature : 0.05;
-    return builtin::embedding_utils::temperature_softmax(raw_scores, tau, candidate_category_ids);
+    std::vector<core::classification_result> results =
+        builtin::embedding_utils::temperature_softmax(raw_scores, tau, candidate_category_ids);
+    std::sort(results.begin(), results.end(),
+              [](const core::classification_result& a, const core::classification_result& b) {
+                  if (a.raw_score != b.raw_score)
+                  {
+                      return a.raw_score > b.raw_score;
+                  }
+                  return a.category_id < b.category_id;
+              });
+
+    return results;
 }
 
 embedding_gemma::~embedding_gemma() {
@@ -69,6 +90,10 @@ bool embedding_gemma::_init(const embedding_gemma::category_registry_shared_ptr&
     {
         return false;
     }
+    if (!std::isfinite(config.temperature) || config.temperature < 0.0f)
+    {
+        return false;
+    }
 
     llama_model_params mparams = llama_model_default_params();
     mparams.load_mode = (config.use_mmap) ? LLAMA_LOAD_MODE_MMAP : LLAMA_LOAD_MODE_NONE;
@@ -80,7 +105,8 @@ bool embedding_gemma::_init(const embedding_gemma::category_registry_shared_ptr&
         return false;
     } // failed to load model
 
-    this->_temperature = config.temperature;
+    constexpr float default_temperature = 0.05f;
+    this->_temperature = (config.temperature == 0.0f) ? default_temperature : config.temperature;
     this->_p_vocab = llama_model_get_vocab(this->_p_model);
     this->_n_embd = llama_model_n_embd(this->_p_model);
     if (this->_n_embd <= 0)
@@ -200,7 +226,10 @@ std::vector<float> embedding_gemma::_encode_text(std::string_view text) {
     // EmbeddingGemma 支持 Matryoshka 降维（768 / 512 / 256 / 128）：
     // 若想进一步省内存，可在这里直接截断到前 256 维后再做 l2_normalize
     std::vector<float> result(p_emb, p_emb + this->_n_embd);
-    builtin::embedding_utils::l2_normalize(result);
+    if (!builtin::embedding_utils::l2_normalize(result))
+    {
+        return {};
+    }
 
     return result;
 }

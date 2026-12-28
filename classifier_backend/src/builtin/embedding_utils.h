@@ -11,8 +11,8 @@
 
 namespace rena::classifier_backend::builtin::embedding_utils {
 
-    void l2_normalize(std::vector<float>& vec);
-    double dot_product(core::common::span<float> a, core::common::span<float> b);
+    bool l2_normalize(std::vector<float>& vec) noexcept;
+    std::optional<double> dot_product(core::common::span<float> a, core::common::span<float> b) noexcept;
 
     std::vector<core::classification_result>
     temperature_softmax(core::common::span<double> raw_scores, double temperature,
