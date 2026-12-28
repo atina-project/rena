@@ -5,6 +5,7 @@
 #include "rena/classifier_backend/lexical/lexical_classifier.h"
 
 #include "builtin/weight_table.h"
+#include "rena/core/common/scope.h"
 
 #include <cmath>
 #include <new>
@@ -34,13 +35,12 @@ lexical_classifier::update_transaction::~update_transaction() {
 
 template<typename Fn>
 auto lexical_classifier::update_transaction::_mutate_staged_table(Fn&& mutator) {
-    try
-    { return mutator(this->_ensure_staged_table()); }
-    catch (...)
-    {
+    core::common::scope::scope_fail rollback_guard([this]() {
         this->rollback();
-        throw;
-    }
+        return;
+    });
+
+    return std::forward<Fn>(mutator)(this->_ensure_staged_table());
 }
 
 bool lexical_classifier::update_transaction::is_active() const noexcept { return this->_state == tx_state::ACTIVE; }
@@ -509,25 +509,24 @@ void lexical_classifier::update_transaction::clear_weights() {
     {
         return;
     }
-    try
-    {
-        if (!this->_staged_table)
-        {
-            this->_staged_table = this->_owner._p_weight_table->clone_biases_only();
-            if (this->_pending_default_bias && this->_staged_config.has_value())
-            {
-                this->_staged_table->set_default_bias(this->_staged_config->default_bias);
-                this->_pending_default_bias = false;
-            }
-            return;
-        }
-        this->_staged_table->clear();
-    }
-    catch (...)
-    {
+
+    core::common::scope::scope_fail rollback_guard([this]() {
         this->rollback();
-        throw;
+        return;
+    });
+
+    if (!this->_staged_table)
+    {
+        this->_staged_table = this->_owner._p_weight_table->clone_biases_only();
+        if (this->_pending_default_bias && this->_staged_config.has_value())
+        {
+            this->_staged_table->set_default_bias(this->_staged_config->default_bias);
+            this->_pending_default_bias = false;
+        }
+        return;
     }
+    this->_staged_table->clear();
+
     return;
 }
 
@@ -563,53 +562,48 @@ bool lexical_classifier::update_transaction::commit(bool compile_snapshot) {
     bool need_compile = false;
     std::shared_ptr<const builtin::weight_table_snapshot> next_snapshot;
     std::unique_ptr<const runtime_state> p_next_state;
-
-    try
-    {
-        if (this->_pending_default_bias)
-        {
-            this->_ensure_staged_table();
-        }
-
-        table_changed = (this->_staged_table != nullptr);
-        need_compile = compile_snapshot && (table_changed || automaton_changed || this->_owner._snapshot_dirty);
-
-        if (!table_changed && !config_changed && !need_compile)
-        {
-            this->_state = tx_state::COMMITTED;
-            this->_unlock();
-            return true;
-        }
-
-        if (need_compile)
-        {
-            const builtin::weight_table& src_table =
-                table_changed ? *this->_staged_table : *this->_owner._p_weight_table;
-            auto p_compiled = src_table.compile_snapshot(target_cfg.automaton);
-            if (!p_compiled)
-            {
-                return false;
-            }
-            next_snapshot = std::shared_ptr<const builtin::weight_table_snapshot>(std::move(p_compiled));
-        }
-        else if (config_changed)
-        {
-            next_snapshot = cur_snapshot;
-        }
-
-        if (need_compile || config_changed)
-        {
-            p_next_state.reset(new (std::nothrow) runtime_state{ std::move(next_snapshot), target_cfg });
-            if (!p_next_state)
-            {
-                return false;
-            }
-        }
-    }
-    catch (...)
-    {
+    core::common::scope::scope_fail rollback_guard([this]() {
         this->rollback();
-        throw;
+        return;
+    });
+
+    if (this->_pending_default_bias)
+    {
+        this->_ensure_staged_table();
+    }
+
+    table_changed = (this->_staged_table != nullptr);
+    need_compile = compile_snapshot && (table_changed || automaton_changed || this->_owner._snapshot_dirty);
+
+    if (!table_changed && !config_changed && !need_compile)
+    {
+        this->_state = tx_state::COMMITTED;
+        this->_unlock();
+        return true;
+    }
+
+    if (need_compile)
+    {
+        const builtin::weight_table& src_table = table_changed ? *this->_staged_table : *this->_owner._p_weight_table;
+        auto p_compiled = src_table.compile_snapshot(target_cfg.automaton);
+        if (!p_compiled)
+        {
+            return false;
+        }
+        next_snapshot = std::shared_ptr<const builtin::weight_table_snapshot>(std::move(p_compiled));
+    }
+    else if (config_changed)
+    {
+        next_snapshot = cur_snapshot;
+    }
+
+    if (need_compile || config_changed)
+    {
+        p_next_state.reset(new (std::nothrow) runtime_state{ std::move(next_snapshot), target_cfg });
+        if (!p_next_state)
+        {
+            return false;
+        }
     }
 
     // 2. No-throw atomic commit point
